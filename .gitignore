@@ -1,0 +1,118 @@
+# ==============================================================
+# OPERATIVNI SISTEMI (Windows / macOS / Linux)
+# ==============================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ==============================================================
+# PYTHON
+# ==============================================================
+# Virtualna okruženja (.venv-1 je aktuelno, .venv je legacy)
+.venv/
+.venv-*/
+venv/
+env/
+ENV/
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================================================
+# JUPYTER
+# ==============================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+.virtual_documents/
+
+# ==============================================================
+# LATEX (privremeni fajlovi)
+# Napomena: .pdf, .bbl i .blg NAMJERNO nisu ovdje jer se
+# Dokumentacija/output/MU_Projekat.* nalazi u repozitoriju.
+# ==============================================================
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.lof
+*.lot
+*.out
+*.log
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+*.ist
+*.thm
+*-blx.bib
+*.auxlock
+*.dvi
+
+# ==============================================================
+# EDITORI / IDE
+# Dijele se samo .vscode/settings.json i .vscode/extensions.json
+# ==============================================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.history/
+.idea/
+*.swp
+*.swo
+.project
+.settings/
+
+# ==============================================================
+# OSTALO
+# ==============================================================
+.env
+.env.*
+*.tmp
+*.temp
+*.bak
+*.orig

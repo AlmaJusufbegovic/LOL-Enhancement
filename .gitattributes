@@ -1,0 +1,9 @@
+# Normalizacija završetaka redova (Windows CRLF / macOS-Linux LF)
+* text=auto
+*.sh text eol=lf
+
+# CSV fajlovi se ne diraju (izbjegava lažne razlike zbog CRLF/LF)
+*.csv -text
+
+# Git LFS za preprocesirani skup (mora biti ispod općih pravila)
+Projekat/preprocessed/traffic_accidents_preprocessed.csv filter=lfs diff=lfs merge=lfs -text
