@@ -116,3 +116,6 @@ dist/
 *.temp
 *.bak
 *.orig
+
+# Skup podataka (preuzima se sa Kaggle-a)
+lol_dataset/

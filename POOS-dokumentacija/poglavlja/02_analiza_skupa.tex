@@ -1,0 +1,102 @@
+% =========================================================================
+% POGLAVLJE 2: ANALIZA I PROFILIRANJE SKUPA PODATAKA
+% Uključuje se iz main.tex pomoću \input{poglavlja/02_analiza_skupa}
+% =========================================================================
+\chapter{Analiza i profiliranje skupa podataka}\label{ch:analiza}
+
+\begin{center}
+\fcolorbox{primary}{lightbg}{
+\parbox{0.94\textwidth}{
+\textbf{Opis zadatka:} Detaljno analizirajte izabrani skup podataka i uradite profiliranje podataka. Profiliranje podataka predstavlja proces ispitivanja, analize i pregleda podataka radi prikupljanja statističkih podataka o njihovom kvalitetu. U ovom koraku proanalizirajte postojeće podatke iz skupa podataka, odredite značaj pojedinih karakteristika te detaljnije opišite karakteristike koje su bitne za rješavanje izabranog problema.
+}}
+\end{center}
+\vspace{0.5cm}
+
+\section{Osnovne karakteristike i struktura skupa podataka}
+
+\begin{table}[H]
+    \centering
+    \caption{Sažeti profil LOL (\emph{LOw-Light}) skupa podataka}
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        \textbf{Atribut} & \textbf{Opis / Vrijednost} \\
+        \midrule
+        Naziv skupa podataka & LOL (\emph{LOw-Light}) dataset \\
+        Izvor & Kaggle (\url{https://www.kaggle.com/datasets/soumikrakshit/lol-dataset}) \\
+        Format podataka & Slike u boji (RGB), PNG format \\
+        Ukupna veličina & $1000$ slika ($500$ sparenih parova: $500$ \emph{low} i $500$ \emph{high}) \\
+        Dimenzije slika & Uniformno $400 \times 600 \times 3$ ($240\,000$ piksela po kanalu; $720\,000$ vrijednosti po slici) \\
+        Podjela skupa & Trening: \texttt{our485} ($485$ parova); Test: \texttt{eval15} ($15$ parova); Validacija se izdvaja iz trening skupa \\
+        Metapodaci & Nema klasa, oznaka niti maski; jedini metapodatak je uparenost po nazivu datoteke (npr. \texttt{low/1.png} $\leftrightarrow$ \texttt{high/1.png}) \\
+        Balansiranost & Potpuno balansiran po parovima ($500 : 500$), uz omjer trening/test podjele $485 : 15$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Naziv, izvor, opis i svrha}
+Naziv skupa podataka je \textbf{LOL (\emph{LOw-Light}) dataset}, preuzet sa platforme Kaggle, a podaci su pohranjeni u PNG formatu (ukupno $1000$ slika). Skup je kreiran kao specijalizirani skup sparenih slika fotografisanih u uslovima izuzetno slabe i normalne osvijetljenosti iste scene. Domena primjene obuhvata obradu slike (\emph{Image Processing}), računarski vid (\emph{Computer Vision}) i duboko učenje (\emph{Deep Learning}) s fokusom na poboljšanje slika snimljenih pri slabom osvjetljenju (\emph{Low-Light Image Enhancement} -- LLIE).
+
+\subsection{Struktura, veličina, tipovi i raspodjela podataka}
+Slike nisu organizovane po klasama jer se ne radi o problemu klasifikacije, već su raspoređene u dva direktorija: \texttt{our485} ($485$ parova za treniranje) i \texttt{eval15} ($15$ parova za testiranje), bez unaprijed izdvojenog validacijskog skupa. Unutar oba direktorija parovi su podijeljeni u poddirektorije \texttt{high} (normalno osvjetljenje) i \texttt{low} (slabo osvjetljenje). Uz slike ne postoje dodatne anotacije (oznake klasa, \emph{bounding box} koordinate, segmentacijske maske niti tekstualni opisi); jedini metapodatak je uparenost na nivou imena datoteke (npr. \texttt{1.png} u direktoriju \texttt{low} odgovara slici \texttt{1.png} u direktoriju \texttt{high}).
+
+Sve slike imaju identičnu rezoluciju od $400 \times 600$ piksela u RGB prostoru boja ($3$ kanala), što čini ukupno $240\,000$ piksela po kanalu, odnosno $720\,000$ vrijednosti po slici. Skup je po konstrukciji potpuno balansiran između dvije grupe ($500$ \emph{low} i $500$ \emph{high} slika), dok je omjer trening i testnog skupa $485 : 15$.
+
+\subsection{Kvalitet, varijabilnost i kontekst skupa podataka}
+Na slikama postoji značajna varijabilnost u pogledu uglova snimanja, pozadine, rasporeda objekata i kontrasta, dok nivo tamnoće varira od umjereno mračnih do izrazito tamnih scena. Slike su nastale fotografisanjem stvarnih scena, pri čemu su slike slabog osvjetljenja dobijene promjenom vremena ekspozicije i ISO osjetljivosti uz fiksiran položaj kamere i ostale parametre. Zahvaljujući tome, slike su realne, sadrže stvarni senzorski šum i poravnate su na nivou piksela (uz dodatni postupak poravnanja u tri koraka kojim su autori uklonili sitna odstupanja).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{./media/image42.png}
+    \caption{Primjeri parova slika iz LOL skupa podataka (slabo i normalno osvjetljenje)}
+    \label{fig:lol-primjeri}
+\end{figure}
+
+Slika~\ref{fig:lol-primjeri} pokazuje da skup obuhvata različite vanjske i unutrašnje scene (zgrade, igračke, kućni predmeti, travnjak) te različite stepene zatamnjenosti: od scena u kojima se sadržaj jedva nazire do onih kod kojih su konture i objekti jasno prepoznatljivi.
+
+Skup LOL je izvorno predstavljen u radu \emph{Deep Retinex Decomposition for Low-Light Enhancement} (NR 6) i danas predstavlja jedan od najčešće korištenih referentnih skupova (\emph{benchmark}) za LLIE zadatke, što omogućava direktno poređenje naših budućih modela s postojećim metodama pomoću metrika kao što su PSNR i SSIM. Kasnije je objavljena i proširena verzija LOL-v2 (s dodatnim realnim i sintetičkim parovima), koja može poslužiti kao dopunski izvor podataka ukoliko se ukaže potreba.
+
+\subsection{Razlog izbora i najbitnije informacije za projektni zadatak}
+Odabrani skup podataka idealan je za naš projektni zadatak jer uparene realne slike omogućavaju nadzirano učenje (gdje \texttt{high} slika služi kao referenca za \texttt{low} sliku) i objektivnu evaluaciju piksel po piksel. Prisustvo stvarnog šuma nastalog pri fotografisanju u mraku čini trenirane modele znatno otpornijim u realnim uslovima u poređenju s modelima treniranim isključivo na vještački zatamnjenim slikama.
+
+Najbitnija informacija u skupu jeste prostorna korespondencija svakog piksela između \texttt{low} i \texttt{high} slike, dok ključne karakteristike za rješavanje problema obuhvataju:
+\begin{itemize}
+    \item \textbf{Osvijetljenost i njenu prostornu raspodjelu:} podizanje svjetline tamnih regija bez prekomjernog osvjetljavanja već svijetlih dijelova scene.
+    \item \textbf{Kontrast:} obnova dinamike tonova koja je na \texttt{low} slikama snažno sabijena.
+    \item \textbf{Boju:} korekcija izblijedjelih ili pomaknutih tonova u prirodan kolorit.
+    \item \textbf{Šum:} potiskivanje zrnastog senzorskog šuma koji je najizraženiji u tamnim područjima i postaje vidljiv nakon posvjetljavanja.
+    \item \textbf{Ivice, teksture i fine detalje:} očuvanje oštrine kontura i strukture objekata bez zamućenja.
+\end{itemize}
+
+\section{Statistički uvid u karakteristike baze podataka}
+
+Kako bismo kvantitativno profilirali razlike između \texttt{low} i \texttt{high} slika, provedena je statistička analiza intenziteta svjetline, kontrasta, raspodjele po RGB kanalima i prisustva šuma na nivou cijelog skupa podataka.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image41.png}\vspace{1cm}
+    \caption[Histogrami prikaza osvjetljenosti]{Histogrami prikaza osvjetljenosti: raspodjela intenziteta piksela (lijevo) i raspodjela srednje svjetline po slici (desno)}
+    \label{fig:lol-histogrami}
+\end{figure}
+
+Analiza osvjetljenosti (Slika~\ref{fig:lol-histogrami}) pokazuje da su \texttt{low} slike u prosjeku oko $10.7$ puta tamnije od odgovarajućih \texttt{high} slika (medijan omjera iznosi $8.6$). Omjer zatamnjenosti značajno varira od slike do slike u rasponu od $1.3$ do $51.5$, što potvrđuje da stepen potrebnog posvjetljavanja nije uniforman. Histogram svjetline (Slika~\ref{fig:lol-histogrami}, lijevo) pokazuje da je raspodjela \texttt{low} slika izrazito nagnuta prema nuli, dok su \texttt{high} slike raspoređene gotovo ravnomjerno kroz srednji dio dinamičkog raspona. Raspodjele srednje svjetline po slici (Slika~\ref{fig:lol-histogrami}, desno) gotovo se ne preklapaju, premda pojedine \texttt{low} slike dostižu srednju svjetlinu do $0.32$, što odgovara parovima kod kojih je i referentna \texttt{high} slika prirodno tamnija (npr. par \texttt{770.png}).
+
+Kontrast je procijenjen kao standardna devijacija svjetline unutar pojedinačne slike. Prosječna vrijednost kontrasta iznosi $0.041$ za \texttt{low} slike naspram $0.180$ za \texttt{high} slike, odnosno oko $4.4$ puta je manja kod tamnih slika. Time se potvrđuje da tamne slike imaju izrazito sabijen dinamički raspon u najnižim vrijednostima intenziteta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{./media/image39.png}\vspace{0.7cm}
+    \caption[Srednje vrijednosti intenziteta po RGB kanalima]{Srednje vrijednosti intenziteta po RGB kanalima za \texttt{low} i \texttt{high} skup slika}
+    \label{fig:lol-kanali}
+\end{figure}
+
+Raspodjela intenziteta po RGB kanalima (Slika~\ref{fig:lol-kanali}) pokazuje da su kanali kod obje grupe međusobno bliski, uz blago niže vrijednosti plavog kanala. Odnos $B/R$ iznosi oko $0.89$ kod \texttt{low} i $0.93$ kod \texttt{high} slika, pa globalni balans boja nije drastično narušen na nivou cijelog skupa. Ipak, zbog niskog odnosa signal--šum blizu donje granice opsega, tamne slike vizuelno imaju slabije zasićene i blago pomaknute boje, zbog čega algoritam poboljšanja mora istovremeno korigovati i svjetlinu i hromatsku ravnotežu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image40.png}\vspace{1cm}
+    \caption[Prikaz izraženog zrnastog i obojenog šuma nakon linearnog prosvjetljavanja isječka \texttt{low} slike]{Prikaz izraženog zrnastog i obojenog šuma nakon linearnog prosvjetljavanja isječka \texttt{low} slike}
+    \label{fig:lol-sum}
+\end{figure}
+
+Konačno, Slika~\ref{fig:lol-sum} ilustruje ključni izazov ovog problema: kada se na isječku \texttt{low} slike izvrši jednostavno pojačanje svjetline bez odšumljavanja, na površini se pojavljuje izražen zrnasti i obojeni šum koji je bio skriven u tamnim tonovima. Ovaj nalaz direktno opravdava primjenu naprednih metoda koje kombinuju dekompoziciju osvjetljenja i adaptivno uklanjanje šuma.
+

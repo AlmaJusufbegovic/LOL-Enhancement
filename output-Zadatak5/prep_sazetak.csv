@@ -1,0 +1,13 @@
+Korak,Status,Opis
+1.1 Nedostajući / neispravni podaci,Primijenjeno,"Provjera uparenosti, oštećenja, dimenzija i NaN vrijednosti: 500 ispravnih parova, uočenih problema: 0."
+"1.2.1 Binning, regresija, klasterizacija",Preskočeno,"Tehnike za tabelarne atribute, ne za slike."
+1.2.2 Filtriranje šuma (Gaussian),Ilustracija,Prikazano na jednom isječku; šum je dio problema koji model treba naučiti ukloniti.
+1.2.2 Grayscaling,Preskočeno,RGB kanali su potrebni za očuvanje boja.
+"2.1 Normalizacija, izbor atributa, diskretizacija atributa",Preskočeno,Nema tabelarnih atributa.
+"2.2.1 Skaliranje piksela na [0, 1]",Primijenjeno,"uint8 -> float32, uz provjeru raspona."
+2.2.1 Izjednačavanje histograma,Ilustracija,"Po RGB kanalima i samo na luminansi, na jednoj slici."
+"2.2.2 Segmentacija (thresholding, ivice, Watershed)",Preskočeno,"Cilj je poboljšanje osvjetljenja cijele scene, ne izdvajanje objekata."
+2.2.3 Promjena dimenzija,Ilustracija,Sve slike su 400x600; prikazan resize na 256x384 i crop 128x128.
+3.1 Augmentacija,Primijenjeno,"Nasumični isječak, horizontalni/vertikalni flip, rotacija k*90°; identično na low i high; poravnanje provjereno korelacijom."
+3.2 Smanjenje skupa,Preskočeno,Nema atributa za odbacivanje; izvršena samo podjela na trening i validaciju.
+Podjela skupa,Primijenjeno,"Trening 412, validacija 73, test 15 (seed=42)."

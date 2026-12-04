@@ -1,0 +1,300 @@
+% =========================================================================
+% POGLAVLJE 4: PREPROCESIRANJE SKUPA PODATAKA
+% Uključuje se iz main.tex pomoću \input{poglavlja/04_preprocesiranje}
+% Slike: media/prep_*.png (snimaju se iz notebooka u folder figures/)
+% =========================================================================
+\chapter{Preprocesiranje skupa podataka}\label{ch:preprocesiranje}
+
+\begin{center}
+\fcolorbox{primary}{lightbg}{
+\parbox{0.94\textwidth}{
+\textbf{Opis zadatka:} Potrebno je implementirati preprocesiranje odabranog skupa podataka: uključiti potrebne biblioteke, učitati skup i prikazati nekoliko njegovih redova, a zatim proći kroz korake (1) čišćenja podataka (upravljanje nedostajućim podacima i šumom), (2) transformacije podataka (normalizacija, izbor atributa, diskretizacija, a za slike normalizacija osvjetljenja, segmentacija i promjena dimenzija) te (3) proširenja ili smanjenja skupa podataka. Uz tekst koji opisuje pojedine korake potrebno je dati i grafički prikaz. Koraci koji se ne mogu primijeniti na odabrani skup podataka mogu se preskočiti.
+}}
+\end{center}
+\vspace{0.5cm}
+
+Preprocesiranje je implementirano u programskom jeziku Python (Jupyter notebook) uz biblioteke NumPy, pandas, Matplotlib, Pillow i SciPy. Radi reproducibilnosti, svi nasumični postupci koriste fiksiran \emph{seed} ($42$). Skup LOL se sastoji od slika, a ne od tabelarnih atributa, pa se dio koraka iz zadatka ne može primijeniti. Takvi koraci su preskočeni uz obrazloženje, a pregled svih koraka dat je u odjeljku~\ref{sec:prep-sazetak}.
+
+% -------------------------------------------------------------------------
+\section{Biblioteke, učitavanje i pregled skupa podataka}
+
+Skup se učitava iz direktorija \texttt{our485} (trening) i \texttt{eval15} (test), gdje se unutar svakog nalaze poddirektoriji \texttt{low} i \texttt{high}. Slike se uparuju po nazivu datoteke, čitaju u RGB prostoru boja, a za svaki par se računa srednja luminansa
+\begin{equation}
+Y = 0.299\,R + 0.587\,G + 0.114\,B,
+\end{equation}
+gdje su $R$, $G$ i $B$ vrijednosti kanala skalirane na $[0, 1]$. Rezultat učitavanja je tabela (\emph{DataFrame}) sa po jednim redom za svaki par. Njena struktura je prikazana u Tabeli~\ref{tab:prep-kolone}.
+
+\begin{table}[H]
+    \centering
+    \caption{Struktura tabele učitanih parova}
+    \label{tab:prep-kolone}
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        \textbf{Kolona} & \textbf{Opis} \\
+        \midrule
+        \texttt{split} & Podskup kojem par pripada (\texttt{train} ili \texttt{test}) \\
+        \texttt{folder} & Izvorni direktorij (\texttt{our485} ili \texttt{eval15}) \\
+        \texttt{file} & Naziv datoteke, zajednički za \texttt{low} i \texttt{high} sliku \\
+        \texttt{low\_path}, \texttt{high\_path} & Putanje do \texttt{low} i \texttt{high} slike \\
+        \texttt{shape\_low}, \texttt{shape\_high} & Dimenzije slika (visina, širina, broj kanala) \\
+        \texttt{low\_mean\_lum}, \texttt{high\_mean\_lum} & Srednja luminansa $Y$ u rasponu $[0, 1]$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Učitano je ukupno $500$ ispravnih parova ($485$ iz \texttt{our485} i $15$ iz \texttt{eval15}), bez neuparenih ili neispravnih datoteka. U notebooku su prikazani prvih pet i pet nasumično odabranih redova ove tabele, a Slika~\ref{fig:prep-primjeri} prikazuje tri nasumična trening para. Srednja luminansa \texttt{low} slika na prikazanim primjerima iznosi $0.082$, $0.057$ i $0.015$, dok je kod odgovarajućih \texttt{high} slika $0.386$, $0.517$ i $0.352$. Treći par pokazuje da se kod najtamnijih scena sadržaj jedva nazire.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/prep_primjeri_parova.png}
+    \caption[Tri nasumična trening para]{Tri nasumično odabrana trening para (\texttt{low} lijevo, \texttt{high} desno). U naslovu je navedena srednja luminansa slike.}
+    \label{fig:prep-primjeri}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Čišćenje podataka}
+
+\subsection{Upravljanje nedostajućim i neispravnim podacima}
+
+Kod slikovnih skupova ovaj korak podrazumijeva uklanjanje neispravnih slika, pa su za svaki par provjereni sljedeći uslovi:
+\begin{itemize}
+    \item da za svaku \texttt{low} sliku postoji \texttt{high} slika istog naziva i obrnuto,
+    \item da slika nije oštećena (provjera pomoću \texttt{verify()} iz biblioteke Pillow),
+    \item da \texttt{low} i \texttt{high} slika imaju iste dimenzije i tačno $3$ kanala,
+    \item da slike ne sadrže \texttt{NaN} vrijednosti nakon pretvorbe u numerički niz.
+\end{itemize}
+Nijedan od ovih uslova nije prekršen ni u jednom paru, pa je nakon čišćenja ostalo svih $500$ parova (Tabela~\ref{tab:prep-ciscenje}). Zbog toga nije bilo potrebe ni za popunjavanjem nedostajućih vrijednosti. Sam skup ne sadrži tabelarne atribute u kojima bi takve vrijednosti mogle postojati.
+
+\begin{table}[H]
+    \centering
+    \caption{Rezultati provjere ispravnosti parova}
+    \label{tab:prep-ciscenje}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Provjera} & \textbf{\texttt{our485}} & \textbf{\texttt{eval15}} \\
+        \midrule
+        Uparenih parova & $485$ & $15$ \\
+        Samo \texttt{low} / samo \texttt{high} datoteka & $0$ / $0$ & $0$ / $0$ \\
+        Oštećene slike, nekonzistentne dimenzije, \texttt{NaN} & $0$ & $0$ \\
+        \textbf{Ispravnih parova nakon čišćenja} & $\mathbf{485}$ & $\mathbf{15}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Upravljanje šumom u podacima}
+
+\textbf{Opšti slučaj.} Tehnike \emph{binning}, regresija i klasterizacija namijenjene su tabelarnim, numeričkim atributima, pa se na ovom skupu ne primjenjuju.
+
+\textbf{Rad sa slikama.} Pretvaranje u sivonijansirane slike (\emph{grayscaling}) nije izvršeno, jer su RGB kanali potrebni za očuvanje prirodnih boja pri poboljšanju osvjetljenja. Filtriranje šuma je prikazano samo kao ilustracija na jednom isječku ($100 \times 100$ piksela) \texttt{low} slike, pomoću Gaussovog filtera ($\sigma = 1.0$ po prostornim osama, bez zaglađivanja između kanala). Rezultat je prikazan na Slici~\ref{fig:prep-gauss}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/prep_gauss_sum.png}
+    \caption[Ilustracija filtriranja šuma Gaussovim filterom]{Ilustracija filtriranja šuma: originalni isječak \texttt{low} slike (lijevo) i isječak nakon Gaussovog filtera, $\sigma = 1.0$ (desno)}
+    \label{fig:prep-gauss}
+\end{figure}
+
+Filter ublažava zrnast šum, ali istovremeno zamućuje ivice i fine detalje, što se vidi na konturama igračke u donjem lijevom dijelu isječka. Zbog toga filtriranje nije primijenjeno na cijeli skup. Šum i nedovoljno osvjetljenje su dio samog problema, a modeli iz analiziranih radova (NR 1, NR 3 i NR 4) odšumljavanje rješavaju zajedno s poboljšanjem osvjetljenja. Osim toga, kako je pokazano u poglavlju~\ref{ch:analiza} (Slika~\ref{fig:lol-sum}), šum postaje izražen tek nakon posvjetljavanja, pa bi prethodno zaglađivanje tamne slike odstranilo i detalje koje model treba obnoviti.
+
+% -------------------------------------------------------------------------
+
+\newpage
+\section{Transformacija podataka}
+
+\subsection{Transformacija u opštem slučaju}
+
+Normalizacija atributa, izbor atributa i diskretizacija se odnose na tabelarne atribute i konstrukciju novih karakteristika. Budući da se radi direktno sa RGB slikama, ovi koraci se ne izvršavaju.
+
+\subsection{Normalizacija osvjetljenja}
+
+\subsubsection{Skaliranje vrijednosti piksela}
+
+Slike se učitavaju kao cijeli brojevi (\texttt{uint8}) u rasponu $[0, 255]$. Za rad se skaliraju dijeljenjem sa $255$ u \texttt{float32} vrijednosti u rasponu $[0, 1]$:
+\begin{equation}
+I' = \frac{I}{255}, \qquad I' \in [0, 1],
+\end{equation}
+pri čemu je $0$ crna, a $1$ bijela boja. Ispravnost skaliranja je provjerena na jednom paru (slika \texttt{10.png}), a rezultati su prikazani u Tabeli~\ref{tab:prep-skaliranje}.
+
+\begin{table}[H]
+    \centering
+    \caption{Vrijednosti piksela prije i poslije skaliranja (par \texttt{10.png})}
+    \label{tab:prep-skaliranje}
+    \begin{tabular}{llccc}
+        \toprule
+        \textbf{Slika} & \textbf{Tip} & \textbf{Min} & \textbf{Max} & \textbf{Srednja vrijednost} \\
+        \midrule
+        \texttt{low} (prije) & \texttt{uint8} & $0$ & $51$ & $14.338$ \\
+        \texttt{low} (poslije) & \texttt{float32} & $0.0$ & $0.200$ & $0.056$ \\
+        \texttt{high} (prije) & \texttt{uint8} & $0$ & $219$ & $129.085$ \\
+        \texttt{high} (poslije) & \texttt{float32} & $0.0$ & $0.859$ & $0.506$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{./media/prep_skaliranje.png}
+    \caption[Histogrami vrijednosti piksela prije i poslije skaliranja]{Histogram vrijednosti piksela \texttt{low} slike prije skaliranja (lijevo) te \texttt{low} i \texttt{high} slike nakon skaliranja na $[0, 1]$ (desno)}
+    \label{fig:prep-skaliranje}
+\end{figure}
+
+Skaliranje mijenja samo jedinicu, a ne i oblik raspodjele (Slika~\ref{fig:prep-skaliranje}). Kod \texttt{low} slike sve vrijednosti su sabijene u uski opseg do $0.2$ (srednja vrijednost $0.056$), dok je kod \texttt{high} slike raspodjela široka i dopire do oko $0.86$ (srednja vrijednost $0.506$). Time se na jednom primjeru potvrđuje ranije utvrđen sabijen dinamički raspon tamnih slika.
+
+\subsubsection{Izjednačavanje histograma}
+
+Izjednačavanje histograma raspoređuje intenzitete piksela preko cijelog raspona radi povećanja kontrasta. Implementirano je pomoću kumulativne funkcije raspodjele (CDF) histograma sa $256$ razreda. Najprije je primijenjeno na svaki RGB kanal zasebno (Slika~\ref{fig:prep-hist-eq}), a zatim je poređeno s izjednačavanjem samo luminanse, pri čemu se isti pomak dodaje na sva tri kanala (Slika~\ref{fig:prep-hist-eq-lum}). Oba pristupa prikazana su samo kao ilustracija na jednoj slici.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{./media/prep_hist_eq.png}
+    \caption[Izjednačavanje histograma po RGB kanalima]{Izjednačavanje histograma po RGB kanalima: ulazna \texttt{low} slika, rezultat i referentna \texttt{high} slika}
+    \label{fig:prep-hist-eq}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./media/prep_hist_eq_luminansa.png}
+    \caption[Poređenje izjednačavanja histograma po kanalima i na luminansi]{Poređenje izjednačavanja histograma po RGB kanalima i samo na luminansi s ulazom i referentnom \texttt{high} slikom}
+    \label{fig:prep-hist-eq-lum}
+\end{figure}
+
+Izjednačavanje histograma jako posvjetljuje sliku i vraća vidljivost objektima, ali rezultat se značajno razlikuje od referentne slike. Kod izjednačavanja po kanalima uočava se pomjeren kolorit (hladniji, plavičast ton pozadine) i izražen obojen šum. Kod izjednačavanja samo luminanse hromatske komponente ostaju nepromijenjene, ali kako su one na tamnoj slici male po amplitudi, rezultat djeluje desaturirano, gotovo sivo, a zrnast šum je i dalje vidljiv. Ovo je u skladu s nalazima iz NR 5, prema kojima izjednačavanje histograma izobličava boje i pojačava šum. Zato se ono ne primjenjuje na cijeli skup, nego se zadržava kao bazni pristup u narednim koracima projekta (Poglavlje~\ref{ch:problem}, Pristup 1).
+
+\subsection{Otkrivanje i uklanjanje pozadine segmentacijom}
+
+Segmentacija (\emph{thresholding}, detekcija ivica, \emph{Watershed}) se ne izvršava. Cilj projekta nije izdvajanje objekata prvog plana, već poboljšanje osvjetljenja cijele scene. Osim toga, pragovanje i detekcija ivica na izrazito tamnim slikama daju loše rezultate.
+
+\subsection{Promjena dimenzija slike}
+
+Provjerom dimenzija utvrđeno je da svih $500$ parova ima identičnu veličinu $400 \times 600 \times 3$ (Tabela~\ref{tab:prep-dimenzije}), pa promjena dimenzija nije neophodna.
+
+\begin{table}[H]
+    \centering
+    \caption{Dimenzije slika po podskupovima}
+    \label{tab:prep-dimenzije}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Podskup} & \textbf{Visina} & \textbf{Širina} & \textbf{Kanala} & \textbf{Broj parova} \\
+        \midrule
+        Trening (\texttt{our485}) & $400$ & $600$ & $3$ & $485$ \\
+        Test (\texttt{eval15}) & $400$ & $600$ & $3$ & $15$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Ipak su pripremljena dva postupka koja se mogu koristiti u narednim koracima, a oba se primjenjuju \textbf{identično na obje slike para}, kako bi se sačuvala prostorna korespondencija piksela:
+\begin{itemize}
+    \item \textbf{Isječak (\emph{crop}) veličine $128 \times 128$:} koristi se pri treniranju neuronskih mreža. Primjer centralnog isječka prikazan je na Slici~\ref{fig:prep-crop}.
+    \item \textbf{Promjena veličine (\emph{resize}) na $256 \times 384$} (Lanczosova interpolacija, očuvan odnos stranica $2:3$), prikazana na Slici~\ref{fig:prep-resize}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{./media/prep_crop.png}
+    \caption{Centralni isječak $128 \times 128$ para \texttt{low} i \texttt{high}}
+    \label{fig:prep-crop}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{./media/prep_resize.png}
+    \caption{Promjena veličine para sa $400 \times 600$ na $256 \times 384$ (gore originali, dolje rezultat)}
+    \label{fig:prep-resize}
+\end{figure}
+
+Za treniranje su odabrani nasumični isječci, a ne smanjivanje slika. Interpolacija pri smanjivanju usrednjava susjedne piksele, čime mijenja statistiku šuma, a upravo je ona jedna od stvari koje model treba naučiti. Isječci čuvaju originalnu rezoluciju i šum.
+
+% -------------------------------------------------------------------------
+\section{Proširenje i smanjenje skupa podataka}
+
+\subsection{Proširenje skupa podataka (augmentacija)}
+
+Trening dio skupa ima samo $485$ parova, pa augmentacija služi za smanjenje rizika od \emph{overfittinga} i bolju generalizaciju. Za svaki par se redom primjenjuje:
+\begin{enumerate}
+    \item nasumični isječak $128 \times 128$ (ista pozicija na \texttt{low} i \texttt{high} slici),
+    \item horizontalno okretanje (\emph{flip}) s vjerovatnoćom $0.5$,
+    \item vertikalno okretanje s vjerovatnoćom $0.5$,
+    \item rotacija za $k \cdot 90^\circ$, gdje je $k \in \{0, 1, 2, 3\}$ odabrano nasumično.
+\end{enumerate}
+Korištene su isključivo geometrijske transformacije koje se na obje slike para primjenjuju potpuno isto. Fotometrijske transformacije (promjena svjetline, kontrasta ili dodavanje šuma) namjerno nisu korištene, jer bi narušile upravo ono preslikavanje iz tamne u svijetlu sliku koje model treba naučiti. Kombinacija okretanja i rotacija daje $8$ različitih orijentacija isječka, a isječak $128 \times 128$ iz slike $400 \times 600$ može se odabrati na $273 \cdot 473 = 129\,129$ položaja, pa se iz svakog para može dobiti velik broj različitih (iako međusobno preklopljenih) primjera. Primjeri augmentovanih parova prikazani su na Slici~\ref{fig:prep-aug}. Generativni modeli za augmentaciju nisu korišteni, jer su tradicionalne tehnike za ovaj korak dovoljne.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{./media/prep_augmentacija.png}
+    \caption{Tri primjera augmentovanih parova (isti zahvat na \texttt{low} i \texttt{high} isječku)}
+    \label{fig:prep-aug}
+\end{figure}
+
+\textbf{Provjera poravnanja.} Ispravnost augmentacije provjerena je numerički. Za $30$ nasumičnih trening parova generisano je po $4$ augmentacije ($120$ parova isječaka, složenih u \emph{batch} oblika $(120, 128, 128, 3)$, tip \texttt{float32}, raspon $[0, 1]$). Za svaki par je izračunat Pearsonov koeficijent korelacije između luminanse \texttt{low} i \texttt{high} isječka. Kao kontrola korišteni su isti isječci kod kojih je vertikalno okrenut samo \texttt{low} isječak. Srednja korelacija iznosi $0.939$ kod ispravno augmentovanih parova, a samo $0.105$ kod kontrolnih (Slika~\ref{fig:prep-poravnanje}). Pored toga, kod ispravnih parova raspodjela je uska, dok je kod kontrole vrlo široka (od oko $-0.85$ do oko $0.9$). Time je potvrđeno da augmentacija čuva prostornu korespondenciju piksela.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{./media/prep_provjera_poravnanja.png}
+    \caption[Provjera poravnanja parova nakon augmentacije]{Korelacija luminanse \texttt{low} i \texttt{high} isječka za ispravno augmentovane parove i za kontrolu u kojoj je transformacija primijenjena samo na \texttt{low} sliku}
+    \label{fig:prep-poravnanje}
+\end{figure}
+
+\subsection{Smanjenje skupa podataka}
+
+Smanjenje skupa (izbor podskupa atributa, smanjenje dimenzionalnosti) se ne izvršava. Skup nema atribute koji bi se mogli odbaciti, a cijela slika je potrebna za poboljšanje osvjetljenja. Izvršena je samo podjela skupa na trening i validaciju.
+
+\subsection{Podjela skupa na trening, validaciju i test}
+
+Radi praćenja generalizacije tokom treniranja, iz skupa \texttt{our485} je uz fiksiran \emph{seed} nasumično izdvojeno $15\%$ parova ($73$ para) za validaciju, dok skup \texttt{eval15} ostaje isključivo za završno testiranje. Provjereno je da se nijedan par ne nalazi u više od jednog podskupa. Podjela je snimljena u datoteke \texttt{split\_train.csv}, \texttt{split\_val.csv} i \texttt{split\_test.csv}, kako bi svi naredni eksperimenti koristili istu podjelu. Veličine podskupova i statistika srednje svjetline prikazani su u Tabeli~\ref{tab:prep-podjela} i na Slici~\ref{fig:prep-podjela}.
+
+\begin{table}[H]
+    \centering
+    \caption{Veličine i srednja svjetlina podskupova}
+    \label{tab:prep-podjela}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Podskup} & \textbf{Broj parova} & \textbf{Srednja $Y$ (\texttt{low})} & \textbf{Std $Y$ (\texttt{low})} & \textbf{Srednja $Y$ (\texttt{high})} \\
+        \midrule
+        Trening & $412$ & $0.0600$ & $0.0411$ & $0.4587$ \\
+        Validacija & $73$ & $0.0649$ & $0.0482$ & $0.4573$ \\
+        Test & $15$ & $0.0598$ & $0.0245$ & $0.4528$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{./media/prep_podjela.png}
+    \caption[Veličine podskupova i raspodjela svjetline]{Veličine podskupova (lijevo) i raspodjela srednje svjetline \texttt{low} slika u trening i validacijskom skupu (desno)}
+    \label{fig:prep-podjela}
+\end{figure}
+
+Trening i validacijski skup imaju gotovo iste srednje vrijednosti svjetline, a raspodjele se uglavnom preklapaju (obje imaju rep prema svjetlijim scenama), što opravdava nasumičnu podjelu. Test skup ima manje rasipanje svjetline ($0.0245$), ali sadrži samo $15$ parova, pa je, kako je navedeno u poglavlju~\ref{ch:problem}, osjetljiv na pojedinačne slike.
+
+% -------------------------------------------------------------------------
+\section{Sažetak preprocesiranja}\label{sec:prep-sazetak}
+
+Tabela~\ref{tab:prep-sazetak} daje pregled svih koraka iz zadatka. Status \emph{primijenjeno} znači da je korak izvršen nad podacima, \emph{ilustracija} da je prikazan samo na primjeru, a \emph{preskočeno} da se korak ne može ili ne treba primijeniti.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Pregled koraka preprocesiranja}
+    \label{tab:prep-sazetak}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.1cm} X}
+        \toprule
+        \textbf{Korak} & \textbf{Status} & \textbf{Opis} \\
+        \midrule
+        1.1 Nedostajući i neispravni podaci & Primijenjeno & Provjera uparenosti, oštećenja, dimenzija i \texttt{NaN} vrijednosti: $500$ ispravnih parova, $0$ uočenih problema. \\
+        1.2.1 \emph{Binning}, regresija, klasterizacija & Preskočeno & Tehnike za tabelarne atribute, ne za slike. \\
+        1.2.2 Filtriranje šuma (Gaussov filter) & Ilustracija & Prikazano na jednom isječku; šum je dio problema koji model treba naučiti ukloniti. \\
+        1.2.2 \emph{Grayscaling} & Preskočeno & RGB kanali su potrebni za očuvanje boja. \\
+        2.1 Normalizacija, izbor atributa, diskretizacija & Preskočeno & Nema tabelarnih atributa. \\
+        2.2.1 Skaliranje piksela na $[0, 1]$ & Primijenjeno & \texttt{uint8} $\rightarrow$ \texttt{float32}, uz provjeru raspona. \\
+        2.2.1 Izjednačavanje histograma & Ilustracija & Po RGB kanalima i samo na luminansi, na jednoj slici. \\
+        2.2.2 Segmentacija (\emph{thresholding}, ivice, \emph{Watershed}) & Preskočeno & Cilj je poboljšanje osvjetljenja cijele scene, ne izdvajanje objekata. \\
+        2.2.3 Promjena dimenzija & Ilustracija & Sve slike su $400 \times 600$; prikazani \emph{resize} na $256 \times 384$ i \emph{crop} $128 \times 128$. \\
+        3.1 Augmentacija & Primijenjeno & Nasumični isječak, horizontalni i vertikalni \emph{flip}, rotacija $k \cdot 90^\circ$, identično na \texttt{low} i \texttt{high}; poravnanje provjereno korelacijom. \\
+        3.2 Smanjenje skupa & Preskočeno & Nema atributa za odbacivanje; izvršena samo podjela na trening i validaciju. \\
+        Podjela skupa & Primijenjeno & Trening $412$, validacija $73$, test $15$ (\emph{seed} $= 42$). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Rezultat ovog poglavlja je priređen skup podataka spreman za naredne korake: ispravan i provjeren skup od $500$ parova, fiksna podjela na trening, validaciju i test, te funkcije za augmentaciju parova i promjenu veličine koje se primjenjuju identično na obje slike para. Na osnovu toga se u sljedećem koraku implementiraju pristupi opisani u Poglavlju~\ref{ch:problem}: tradicionalni bazni pristup (gama korekcija, izjednačavanje histograma, CLAHE) i pristup zasnovan na neuronskim mrežama.

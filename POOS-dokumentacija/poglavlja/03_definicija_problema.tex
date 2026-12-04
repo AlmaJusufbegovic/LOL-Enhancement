@@ -1,0 +1,116 @@
+% =========================================================================
+% POGLAVLJE 3: DEFINICIJA PROBLEMA, CILJEVI I PLAN RADA
+% Uključuje se iz main.tex pomoću \input{poglavlja/03_definicija_problema}
+% =========================================================================
+\chapter{Definicija problema, ciljevi i plan rada}\label{ch:problem}
+
+\begin{center}
+\fcolorbox{primary}{lightbg}{
+\parbox{0.94\textwidth}{
+\textbf{Opis zadatka:} U dokumentu jasno definirajte problem i podijelite ga u nekoliko koraka koje ćete pratiti tokom izrade, uz kratki opis konkretnog načina izrade svakog koraka. Navedite ciljeve projekta, koji predstavljaju konkretne ishode koji se žele postići realizacijom rješenja, te ograničenja problema (tehnička, vremenska, organizaciona ili funkcionalna).
+}}
+\end{center}
+\vspace{0.5cm}
+
+\section{Definicija problema}
+
+Fotografije snimljene pri slabom osvjetljenju imaju nisku svjetlinu, sabijen dinamički raspon, izblijedjele i pomaknute boje te izražen senzorski šum. Profiliranje skupa LOL potvrdilo je ove karakteristike: \texttt{low} slike su u prosjeku oko $10.7$ puta tamnije od odgovarajućih \texttt{high} slika, imaju oko $4.4$ puta manji kontrast, a stepen potrebnog posvjetljavanja varira u rasponu od $1.3$ do $51.5$. Jednostavno linearno pojačanje svjetline bez odšumljavanja pojačava skriveni zrnasti i obojeni šum (Slika~\ref{fig:lol-sum}).
+
+\textbf{Formalna definicija.} Za ulaznu sliku slabog osvjetljenja $I_{low} \in [0,1]^{H \times W \times 3}$ potrebno je pronaći preslikavanje
+\begin{equation}
+f_\theta : I_{low} \mapsto \hat{I}, \qquad \hat{I} \approx I_{high},
+\end{equation}
+gdje je $I_{high}$ referentna slika iste scene snimljena pri normalnom osvjetljenju. Rezultat $\hat{I}$ treba istovremeno:
+\begin{itemize}
+    \item podići svjetlinu tamnih regija bez prekomjernog osvjetljavanja već svijetlih dijelova scene,
+    \item obnoviti kontrast i prirodan kolorit,
+    \item potisnuti šum koji postaje vidljiv nakon posvjetljavanja,
+    \item sačuvati ivice, teksture i fine detalje.
+\end{itemize}
+
+Radi se o nadziranom problemu \emph{image-to-image} translacije (regresije na nivou piksela), gdje su parovi \texttt{low}--\texttt{high} iz skupa LOL ulaz i ciljna vrijednost. Retinex teorija ($S = R \cdot L$), koja se pojavljuje u većini analiziranih radova (NR 1, NR 3, NR 6), služi kao glavna motivacija za jedan od pristupa.
+
+\section{Koraci izrade i planirani načini realizacije}
+
+Koraci slijede okvirni plan iz projektnog zadatka, ali su prilagođeni problemu poboljšanja slika slabog osvjetljenja. Za korake u kojima konačna odluka još nije donesena navedeno je više planiranih varijanti koje se mogu naknadno modificirati.
+
+\begin{table}[H]
+    \centering
+    \caption{Koraci izrade projekta i planirani načini realizacije}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.6cm} >{\raggedright\arraybackslash}p{3.3cm} X}
+        \toprule
+        \textbf{Br.} & \textbf{Korak} & \textbf{Planirani način izrade} \\
+        \midrule
+        1 & Istraživanje teme i skupa podataka & Pregled literature o LLIE problemu, odabir skupa LOL i upoznavanje s njegovom strukturom. \emph{(završeno)} \\
+        2 & Analiza naučnoistraživačkih radova & Analiza $6$ radova (NR 1--NR 6): arhitekture, funkcije gubitka, metrike i postignuti rezultati na LOL skupu. \emph{(završeno)} \\
+        3 & Analiza skupa podataka & Profiliranje svjetline, kontrasta, RGB kanala i šuma. \emph{(završeno)} \\
+        4 & Definiranje problema i ciljeva & Ovo poglavlje: formalna definicija, ciljevi, ograničenja i plan rada. \\
+        5 & Učitavanje podataka i preprocesiranje &
+            Učitavanje parova po nazivu datoteke (\texttt{low/N.png} $\leftrightarrow$ \texttt{high/N.png}); normalizacija piksela na $[0,1]$; izdvajanje validacijskog skupa iz \texttt{our485} (npr. $\approx 15$--$20\%$, uz fiksiran \emph{seed}); \texttt{eval15} se koristi isključivo za finalno testiranje. Augmentacija parova: nasumični isječci (npr. $96 \times 96$ ili $128 \times 128$), horizontalno/vertikalno okretanje i rotacije za $90^\circ$, uz \textbf{identičnu transformaciju na obje slike para}. \emph{(završeno, Poglavlje~\ref{ch:preprocesiranje})} \\
+        6 & Opis izabranih pristupa &
+            \textbf{Pristup 1 (tradicionalni, bazni):} gama korekcija, izjednačavanje histograma (HE), CLAHE i po mogućnosti MSRCR/Retinex bez učenja, uz opcionalno odšumljavanje (BM3D ili \emph{non-local means}). \par
+            \textbf{Pristup 2 (neuronske mreže):} Retinex-inspirirana CNN koja uči dekompoziciju na refleksiju i osvjetljenje, pojačava osvjetljenje (uz podesiv faktor svjetline) i odšumljava refleksiju (po uzoru na NR 1, NR 3 i NR 6). \par
+            \textbf{Pristup 3 (opcionalno):} jednostavan \emph{end-to-end} U-Net koji direktno preslikava $I_{low}$ u $\hat{I}$, kao kontrolna tačka za ocjenu doprinosa Retinex dekompozicije. \\
+        7 & Implementacija i treniranje &
+            Python; klasične metode u OpenCV/scikit-image. Neuronske mreže u PyTorch-u (alternativno TensorFlow) na besplatnim GPU okruženjima (Google Colab, Jupyter notebook). Funkcije gubitka: $L_1$ ili MSE uz $(1 - \text{SSIM})$ član, te za dekompoziciju gubici rekonstrukcije, sličnosti refleksija, glatkoće osvjetljenja i konzistentnosti. Optimizator Adam, \emph{early stopping} i čuvanje najboljeg modela po validacijskom PSNR-u. \\
+        8 & Evaluacija i \emph{fine-tuning} &
+            Poređenje svih pristupa na \texttt{eval15} pomoću PSNR, SSIM (sa referencom) te NIQE (bez reference), uz vrijeme obrade po slici i broj parametara. Podešavanje hiperparametara (\emph{learning rate}, veličina isječka, težine članova gubitka, dubina mreže) pomoću validacijskog skupa. Kvalitativna analiza na izazovnim primjerima (ekstremni mrak, šum, prezasićenje). \\
+        9 & Korisnički interfejs i zaključak &
+            Web aplikacija: učitavanje vlastite slike, izbor metode, klizač za nivo svjetline, prikaz ulaza i rezultata jedno pored drugog, te preuzimanje rezultata. Pisanje zaključka s osvrtom na uporedbu pristupa. \\
+        10 & Dorada & Ispravke prema uočenim nedostacima, eventualna dodatna evaluacija (npr. na LOL-v2 ili slikama bez reference), uređivanje dokumentacije. \\
+        11 & Finalna prezentacija & Priprema slajdova i demonstracije aplikacije uživo. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Ciljevi projekta}
+
+Ciljevi su definirani kao konkretni, mjerljivi ishodi. Numeričke vrijednosti su orijentacione i zasnovane su na rezultatima iz analiziranih radova na LOL skupu (npr. Retinex-Net: PSNR $\approx 16.8$ dB, SSIM $\approx 0.56$; NR 3: PSNR $\approx 20.9$ dB), a mogu se korigovati nakon prvih eksperimenata.
+
+\begin{enumerate}
+    \item \textbf{Implementirati i uporediti najmanje dva pristupa} (tradicionalni i zasnovan na neuronskim mrežama) na istom skupu podataka, uz isti protokol evaluacije.
+    \item \textbf{Postići da pristup s neuronskim mrežama nadmaši bazni pristup} po PSNR i SSIM metrikama na skupu \texttt{eval15}.
+    \item \textbf{Ostvariti PSNR od oko $20$ dB ili više i SSIM od oko $0.75$ ili više} s neuronskim modelom, što je u rasponu rezultata savremenih metoda iz literature.
+    \item \textbf{Smanjiti vidljivi šum i izobličenje boja} u odnosu na jednostavno pojačanje svjetline, što se provjerava vizuelno i metrikom bez reference (NIQE).
+    \item \textbf{Omogućiti podešavanje nivoa svjetline} u fazi testiranja (faktor osvjetljenja), čime se otklanja jedan od nedostataka Retinex-Net-a.
+    \item \textbf{Analizirati kompromis između kvaliteta i brzine} (vrijeme obrade po slici, broj parametara) za sve pristupe.
+    \item \textbf{Razviti funkcionalan korisnički interfejs} koji omogućava poboljšanje proizvoljne slike i prikaz rezultata različitih metoda.
+    \item \textbf{Osigurati reproducibilnost}: fiksirani \emph{seed}, jasno dokumentovan kod, parametri i podjela skupa.
+\end{enumerate}
+
+\section{Ograničenja problema}
+
+\subsection{Tehnička ograničenja}
+\begin{itemize}
+    \item \textbf{Mali skup podataka:} LOL ima samo $485$ trening parova, što povećava rizik od \emph{overfittinga}; djelimično se ublažava augmentacijom i treniranjem na isječcima.
+    \item \textbf{Mali testni skup:} \texttt{eval15} sadrži samo $15$ parova, pa su metrike statistički manje pouzdane i osjetljive na pojedinačne slike.
+    \item \textbf{Računarski resursi:} nema dedicirane GPU opreme; oslanjamo se na besplatne platforme (Colab) s ograničenim vremenom sesije i memorijom, što ograničava veličinu modela i broj eksperimenata.
+    \item \textbf{Ograničenja metrika:} PSNR i SSIM ne odražavaju uvijek ljudsku percepciju, a u radovima se razlikuju postavke evaluacije (npr. \emph{gamma} korekcija ili poravnanje svjetline s referencom), pa je direktno poređenje s objavljenim brojevima ograničeno.
+    \item \textbf{Šum i varijabilnost svjetline:} raspon zatamnjenosti ($1.3\times$ do $51.5\times$) otežava jedinstven model; postoji rizik od prezasićenja svijetlih ili gubitka detalja u najtamnijim scenama.
+    \item \textbf{Generalizacija:} model treniran na LOL sceni (uglavnom statične unutrašnje i vanjske scene, jedna vrsta senzora) ne mora dobro raditi na slikama drugih kamera.
+\end{itemize}
+
+\subsection{Vremenska ograničenja}
+\begin{itemize}
+    \item Fiksni rokovi za predaju pojedinih dijelova projekta i finalnu prezentaciju.
+    \item Treniranje neuronskih mreža je dugotrajno, pa je vrijeme za \emph{fine-tuning} hiperparametara ograničeno; zato se prvo implementira i testira jednostavna varijanta modela, a složenije varijante samo ako vrijeme dozvoljava.
+    \item Zbog toga se opcionalni treći pristup izvodi samo ako preostane vremena nakon koraka 7.
+\end{itemize}
+
+\subsection{Organizaciona ograničenja}
+\begin{itemize}
+    \item Rad u timu od šest članova uz paralelne obaveze na drugim predmetima, što zahtijeva jasnu podjelu zadataka i redovnu međusobnu komunikaciju.
+    \item Potreba za zajedničkim repozitorijem i verzioniranjem koda (Git), te dogovorenim formatom podataka i imenovanja eksperimenata kako bi rezultati bili uporedivi.
+    \item Zavisnosti među koracima (npr. evaluacija ne može početi prije završenog treniranja) zahtijevaju da se preprocesiranje i okvir za evaluaciju pripreme što ranije.
+\end{itemize}
+
+\subsection{Funkcionalna ograničenja}
+\begin{itemize}
+    \item Rješenje se odnosi na statične fotografije u boji (RGB); video, \emph{RAW} format i obrada u realnom vremenu nisu predmet projekta.
+    \item Rezolucija ulaza: modeli se treniraju na isječcima, a testiraju na slikama $400 \times 600$; rad s većim rezolucijama nije cilj, ali ga interfejs treba izdržati (npr. skaliranjem).
+    \item Poboljšanje je ograničeno informacijom koja postoji u ulaznoj slici: potpuno izgubljeni detalji (crna područja) ne mogu se pouzdano rekonstruisati.
+    \item Korisnički interfejs je prototip za demonstraciju (lokalno ili u \emph{notebook} okruženju), a ne produkcijska aplikacija.
+\end{itemize}
+

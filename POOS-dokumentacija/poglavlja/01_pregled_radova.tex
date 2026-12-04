@@ -1,0 +1,629 @@
+% =========================================================================
+% POGLAVLJE 1: PREGLED NAUČNOISTRAŽIVAČKIH RADOVA
+% Uključuje se iz main.tex pomoću \input{poglavlja/01_pregled_radova}
+% =========================================================================
+\chapter{Pregled naučnoistraživačkih radova}\label{ch:pregled}
+
+\begin{center}
+\fcolorbox{primary}{lightbg}{
+\parbox{0.94\textwidth}{
+\textbf{Opis zadatka:} Za odabrani skup podataka potrebno je pronaći nekoliko relevantnih naučnoistraživačkih radova koji opisuju problem, pristup problemu i način rješavanja problema, a koji imaju dodirnih tačaka s istim ili sličnim skupovima podataka. Broj naučnih radova koje je potrebno pronaći jednak je \emph{broju članova tima} (ukupno 6 radova).
+}}
+\end{center}
+\vspace{0.5cm}
+
+% -------------------------------------------------------------------------
+% NR 1
+% -------------------------------------------------------------------------
+\section{NR 1: A Novel Low-Illumination Image Enhancement Method Based on Convolutional Neural Network with Retinex Theory}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & Haixia Mao, Wei Peng, Yan Tian i Xiaochun Zhu \\
+\textbf{Objavljeno u:} & \emph{Applied Sciences} \\
+\textbf{Godina objavljivanja:} & 2025. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Rad predlaže novu metodu za poboljšanje fotografija snimljenih u uslovima slabe osvijetljenosti pod nazivom \textbf{Retinex-CNN}, zasnovanu na spajanju Retinex teorije i konvolucijskih neuronskih mreža (CNN). Glavni cilj predložene metode jeste efikasno povećanje svjetline i kontrasta uz očuvanje prirodnog izgleda slika, sprječavanje izobličenja boja (\emph{color distortion}) i eliminaciju nepoželjnih vizuelnih artefakata poput halo efekta (\emph{halo phenomenon}).
+
+\subsection{Korištene metode}
+Retinex-CNN se sastoji od tri podmreže koje su nezavisne jedna od druge pa se mogu trenirati samostalno:
+\begin{enumerate}
+    \item Podmreža za dekompoziciju (\emph{Decomposition Subnetwork})
+    \item Podmreža za refiniranje mape refleksije (\emph{Reflectance Map Refinement Subnetwork})
+    \item Podmreža za pojačanje mape osvjetljenja (\emph{Light Map Enhancement Subnetwork})
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image8.png}\vspace{1cm}
+    \caption{Struktura Retinex-CNN}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Podmreža za dekompoziciju} -- Ulazna slika niske osvijetljenosti razlaže se na mapu refleksije (\emph{reflectance map}) i mapu osvjetljenja (\emph{light/illumination map}). Koristi konvolucijske slojeve različitih veličina filtera ($7 \times 7$, $5 \times 5$, $3 \times 3$) radi izdvajanja plitkih značajki.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image4.png}\vspace{1cm}
+    \caption{Struktura podmreže za dekompoziciju}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Podmreža za refiniranje mape refleksije} -- Zasnovana je na strukturi enkodera i dekodera koja služi za uklanjanje šuma i obnavljanje finih detalja na mapi refleksije.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image11.png}\vspace{1cm}
+    \caption{Struktura podmreže za refiniranje mape refleksije}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Podmreža za pojačanje mape osvjetljenja} -- Također koristi strukturu enkodera i dekodera sa spajanjem značajki kako bi prilagodila globalno i lokalno osvjetljenje slike, izbjegavajući prekomjerno izlaganje svjetlu (\emph{over-exposure}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image37.png}\vspace{1cm}
+    \caption{Struktura podmreže za pojačanje mape osvjetljenja}
+\end{figure}
+
+\subsection{Dobijeni rezultati}
+\textbf{Eksperimentalna postavka:}
+\begin{itemize}
+    \item Sintetički podaci: normalne slike iz ImageNeta, a slabo osvijetljene sintetizovane metodom Yinga i saradnika. Skup ima 1485 parova za trening i 100 za test.
+    \item Realni podaci: 700 parova za trening i 80 za test (nadzorne kamere i mobiteli).
+    \item Šest javnih skupova za testiranje: DICM, Fusion, MEF, LIME, NPE, VV.
+    \item Optimizator: gradijentni spust sa momentumom $0.9$, početni \emph{learning rate} $0.001$, pad na $10\%$ svakih 20 epoha.
+    \item Poređenje sa: HE, MSRCR, SRIE, Dong, LIME i GLADNet.
+    \item Metrike: PSNR, MSE, SSIM i LOE (sa referencom, sintetički podaci), te NIQE i VIF (bez reference, realni podaci).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{./media/image13.png}\vspace{1.2cm}
+    \caption[Poboljšanje sintetičkih slika slabe osvijetljenosti...]{Poboljšanje sintetičkih slika slabe osvijetljenosti primjenom različitih algoritama. (a) Gradska zgrada, (b) saobraćajna scena, (c) šuma, (d) poljoprivredno zemljište, dok red (e) prikazuje uvećane detalje područja označenih crvenim pravougaonicima u redu (d).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{./media/image23.png}\vspace{1.2cm}
+    \caption[Poboljšanje realnih slika slabe osvijetljenosti...]{Poboljšanje realnih slika slabe osvijetljenosti korištenjem različitih algoritama. (a) Vlastelinsko imanje, (b) lik, (c) enterijer, (d) scena s astronautom i (e) saobraćajna scena.}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Objektivna evaluacija za sintetičke podatke}
+    \includegraphics[width=0.9\textwidth]{./media/image5.png}\vspace{0.8cm}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption[Vrijednosti NIQE (\emph{Natural Image Quality Evaluator})]{Vrijednosti NIQE (\emph{Natural Image Quality Evaluator}) ocjene različitih algoritama na šest javnih skupova podataka}
+    \includegraphics[width=0.9\textwidth]{./media/image21.png}\vspace{0.8cm}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption[Vrijednosti VIF (\emph{Visual Information Fidelity})]{Vrijednosti VIF (\emph{Visual Information Fidelity}) ocjene različitih algoritama na javnim skupovima podataka}
+    \includegraphics[width=0.9\textwidth]{./media/image7.png}\vspace{0.8cm}
+\end{table}
+
+Eksperimentalni rezultati na sintetičkim i realnim skupovima podataka pokazuju da predloženi model nadmašuje postojeće napredne metode (poput GLADNet i MSR-Net). Na sintetičkim slikama zabilježene su visoke vrijednosti metričkih pokazatelja PSNR i SSIM, što ukazuje na visoku strukturnu sličnost i niske nivoe šuma. Na realnim skupovima podataka slabe osvijetljenosti, Retinex-CNN ostvaruje vodeće rezultate u kvalitetu vizuelne informacije (VIF iznad $0.75$) i prirodnosti prikaza (NIQE), uz značajno smanjeno vrijeme obrade slika visoke rezolucije.
+
+\subsection{Prednosti i nedostaci metode}
+\textbf{Glavne prednosti} ove metode ogledaju se u visokoj otpornosti na šum, eliminaciji distorzije boja i halo efekta, te izuzetnoj brzini obrade koja omogućava praktičnu primjenu. Pored toga, odvojeno refiniranje refleksije i osvjetljenja pruža vizuelno prirodnije rezultate usklađene sa ljudskom percepcijom. 
+
+S druge strane, \textbf{osnovni nedostaci} odnose se na visoku kompleksnost obučavanja trodijelne mrežne arhitekture i potencijalno smanjenje detaljnosti teksture pri obradi slika snimljenih u uslovima ekstremnog mraka i visokog nivoa šuma.
+
+% -------------------------------------------------------------------------
+% NR 2
+% -------------------------------------------------------------------------
+\section{NR 2: Low-Light Image Enhancement with Normalizing Flow}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & Yufei Wang, Renjie Wan, Wenhan Yang, Haoliang Li, Lap-Pui Chau i Alex C. Kot \\
+\textbf{Objavljeno u:} & \emph{Proceedings of the AAAI Conference on Artificial Intelligence} \\
+\textbf{Godina objavljivanja:} & 2022. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Rad predstavlja metodu \textbf{LLFlow} za poboljšanje fotografija snimljenih pri slaboj svjetlosti, evaluiranu na skupu LOL. Jednoj tamnoj slici može odgovarati više ispravnih normalno osvijetljenih verzija, pa preslikavanje između njih nije jednoznačno. Većina postojećih metoda ipak uči jedno determinističko preslikavanje pomoću pikselskih gubitaka ($L_1$, $L_2$), što često daje neispravnu svjetlinu, šum i artefakte. Autori ovog rada zato modeliraju cijelu uslovnu distribuciju normalno osvijetljenih slika pomoću \emph{normalizing flow} modela, koji se trenira minimizacijom negativne log-vjerodostojnosti (NLL) umjesto $L_1$ gubitka.
+
+\subsection{Korištene metode}
+LLFlow se sastoji od dvije komponente:
+\begin{enumerate}
+    \item \textbf{Uslovni enkoder} uči preslikavanje ``jedan na jedan''. Iz tamne slike izdvaja mapu boja neovisnu o osvjetljenju, inspirisanu Retinex teorijom. Izgrađen je od RRDB blokova. Ulaz čini 12 kanala: originalna slika, slika nakon izjednačavanja, mapa boja i mapa šuma.
+    \item \textbf{Invertibilna mreža} uči preslikavanje ``jedan na više''. Normalno osvijetljenu sliku preslikava u latentni kod $z$, a uslov su značajke tamne slike. Sastoji se od tri nivoa, a svaki nivo ima \emph{squeeze} sloj i 12 \emph{flow} koraka.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image27.png}\vspace{1cm}
+    \caption{Arhitektura LLFlow-a}
+\end{figure}
+
+Pored opisane arhitekture, ključna razlika LLFlow-a u odnosu na klasične metode je funkcija gubitka. Umjesto $L_1$ gubitka, model se trenira minimizacijom negativne log-vjerodostojnosti (NLL), čime nastoji povećati vjerovatnoću da referentna slika pripada naučenoj distribuciji normalno osvijetljenih slika. Dodatno se koristi mapa boja, koja se dobija dijeljenjem svakog piksela srednjom vrijednošću njegovih RGB kanala. Time se umanjuje uticaj osvjetljenja, a zadržavaju se odnosi između boja. Srednja vrijednost latentne distribucije određena je tom mapom, umjesto da bude nula. Tokom treniranja model nasumično bira između mape referentne slike (vjerovatnoća $0.2$) i mape koju predviđa enkoder, a pri inferenciji se koristi izlaz enkodera.
+
+\subsection{Dobijeni rezultati}
+Eksperimenti su rađeni na skupovima LOL (485 slika za trening, 15 za test) i VE-LOL (2500 parova), uz metrike PSNR, SSIM i LPIPS. Poređenje je urađeno sa metodama kao što su Zero-DCE, LIME, EnlightenGAN, RetinexNet, RUAS, DRBN, KinD i KinD++. Na LOL-u LLFlow ostvaruje PSNR $25.19\text{ dB}$, što je oko $3.9\text{ dB}$ bolje od KinD++, uz SSIM $0.93$ i LPIPS $0.11$.
+
+\begin{table}[H]
+    \centering
+    \caption{Poređenje na LOL skupu}
+    \includegraphics[width=0.75\textwidth]{./media/image16.png}\vspace{0.8cm}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image6.png}\vspace{1cm}
+    \caption{Vizuelno poređenje metoda na LOL skupu}
+\end{figure}
+
+Za provjeru generalizacije model treniran na LOL-u testiran je na VE-LOL skupu bez dodatnog treniranja. LLFlow je i tu najbolji po svim metrikama.
+
+\begin{table}[H]
+    \centering
+    \caption{Poređenje na VE-LOL skupu (modeli trenirani na LOL-u)}
+    \includegraphics[width=0.75\textwidth]{./media/image3.png}\vspace{0.8cm}
+\end{table}
+
+Ablaciona studija pokazuje da NLL gubitak daje znatno bolje rezultate od $L_1$ gubitka na istoj mreži. Autori navode da trening cijelog modela samo s $L_1$ gubitkom nije konvergirao. Uvođenje mape boja dodatno povećava PSNR.
+
+\begin{table}[H]
+    \centering
+    \caption{Poređenje treniranja s $L_1$ i NLL gubitkom na LOL skupu}
+    \includegraphics[width=0.7\textwidth]{./media/image18.png}\vspace{0.6cm}
+\end{table}
+
+\subsection{Prednosti i nedostaci}
+Glavna prednost metode je to što modelira višeznačnost problema, pa NLL bolje odražava ljudsku percepciju od $L_1$ gubitka. Postiže najbolje rezultate na skupovima LOL i VE-LOL, uz dobru generalizaciju. Mapa boja inspirisana Retinex teorijom smanjuje izobličenje boja, a svjetlinu izlaza moguće je kontrolisati preko latentne varijable. Kod je javno dostupan.
+
+Nedostaci se odnose na složenost arhitekture (RRDB enkoder i 36 \emph{flow} koraka), zbog koje je model zahtjevan za memoriju i treniranje. Treniranje je osjetljivo jer direktno treniranje s $L_1$ gubitkom ne konvergira. Skup LOL ima samo 485 trening parova, a evaluacija je rađena samo na dva skupa. Također, u radu nije data analiza brzine izvršavanja.
+
+% -------------------------------------------------------------------------
+% NR 3
+% -------------------------------------------------------------------------
+\section{NR 3: Low-light image enhancement by deep learning network for improved illumination map}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & Manli Wang, Jiayue Li, Changsen Zhang (Henan Polytechnic University, China) \\
+\textbf{Objavljeno u:} & \emph{Computer Vision and Image Understanding}, vol. 232, 103681 \\
+\textbf{Datum objavljivanja:} & mart 2023. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Rad se bavi poboljšanjem slika snimljenih u uslovima slabog osvjetljenja. Takve slike imaju nedovoljnu svjetlinu, slabu jasnoću, nezasićene boje i izobličenja boja. Osnovni izazov je to što pojačavanje svjetline tamnih regija istovremeno pojačava i šum, pa idealan algoritam treba posvijetliti tamna područja bez pojačavanja šuma.
+
+Autori predlažu jednostavan i efikasan model koji kombinuje Retinex teoriju i konvolucijske neuronske mreže (CNN). Cilj je da se zadatak podijeli na dva lakša potproblema: podešavanje svjetline i uklanjanje šuma. Glavni doprinos je poboljšana obrada osvjetljenja, koja bolje posvjetljuje vrlo tamna područja uz manji broj parametara nego ranija rješenja, dok se detalji i boje čuvaju.
+
+Za treniranje i evaluaciju modela korišten je LOL skup podataka, koji sadrži parove slika snimljenih pri slabom i normalnom osvjetljenju. Dodatna evaluacija provedena je na skupovima LIME, NPE, MEF i DICM, koji ne sadrže referentne slike. Kvalitet rezultata procijenjen je pomoću objektivnih metrika, uključujući PSNR i SSIM. Eksperimenti pokazuju da metoda nadmašuje većinu savremenih pristupa, posebno u robusnosti na izražena vizuelna izobličenja i u mogućnosti podešavanja svjetline.
+
+\subsection{Korištene metode}
+\textbf{Retinex teorija -- osnovna ideja:} Slika se modelira kao proizvod refleksije i osvjetljenja:
+\begin{equation}
+S(x, y) = R(x, y) \cdot L(x, y)
+\end{equation}
+gdje je $R$ mapa refleksije (osobine objekta, nezavisne od osvjetljenja), a $L$ mapa osvjetljenja. Pošto ne postoje stvarne (\emph{ground-truth}) mape $R$ i $L$, dekompozicija se uči pomoću parova slika $[l_l, l_h]$ iz iste scene. Pretpostavka je da refleksija mora biti ista za obje slike, a osvjetljenje različito. Šum se modelira kao aditivni Gaussov bijeli šum, pa se oporavak refleksije ne može raditi uniformno nego mora koristiti mapu osvjetljenja kao vodič.
+
+\textbf{Arhitektura mreže (tri modula):} Mreža se sastoji od modula za dekompoziciju, modula za podešavanje osvjetljenja i modula refleksije. Moduli se treniraju odvojeno.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image2.png}\vspace{1cm}
+    \caption{Arhitektura mreže: dekompozicija, modul osvjetljenja i modul refleksije}
+\end{figure}
+
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Modul za dekompoziciju:} Grana za refleksiju sastoji se od klasičnog 5-slojnog U-Net-a, zatim konvolucijskog sloja i sigmoid aktivacije. Grana za osvjetljenje sadrži konvolucijske slojeve sa ReLU i Sigmoid aktivacijama. Ulaz su parovi slika (slabo i normalno osvjetljenje), a izlaz su mape $R_l$, $L_l$, $R_h$, $L_h$.
+    \item \textbf{Modul za podešavanje osvjetljenja:} Za razliku od tradicionalnih konvolucija, ovaj modul koristi \textbf{Depthwise Separable Convolutions} po uzoru na MobileNet, što drastično smanjuje računarsku složenost i broj parametara. Omogućava proizvoljno prilagođavanje svjetline uvođenjem faktora $r$ (omjer osvijetljenosti $L_t / L_s$), čime korisnik u fazi testiranja može sam definisati željeni nivo osvijetljenosti. Prednost u odnosu na gama korekciju je što se svjetlina podešava ovisno o području slike: svijetla područja se osvjetljavaju više ili jednako, a tamna manje, dok gama korekcija djeluje isto na cijelu sliku.
+    \item \textbf{Modul refleksije:} Sastoji se od 10 konvolucijskih slojeva i 4 \textbf{MSIA (Multi-Scale Illumination Attention)} modula. MSIA skuplja kontekstualne informacije na više skala (pomoću \emph{MaxPooling} i \emph{Deconv} operacija) i koristi mapu osvjetljenja za usmjeravanje pažnje na regije sa jačim šumom. Rezultat je uklanjanje šuma uz očuvanje tekstura, bolje nego kod BM3D-a koji zamućuje detalje.
+\end{enumerate}
+
+\textbf{Funkcije gubitka:} Svaki modul ima vlastitu funkciju gubitka. Dekompozicija koristi ponderisani zbir četiri gubitka: rekonstrukcije, sličnosti refleksija, glatkoće osvjetljenja (uz očuvanje ivica) i međusobne konzistentnosti mapa osvjetljenja. Modul osvjetljenja koristi MSE nad mapom osvjetljenja i njenim gradijentima, a modul refleksije MSE uz član $(1 - \text{SSIM})$.
+
+\begin{table}[H]
+    \centering
+    \caption{Postavke treniranja modela}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Parametar} & \textbf{Vrijednost} \\
+        \midrule
+        Okvir / jezik & TensorFlow / Python \\
+        Optimizator & Adam \\
+        Veličina batch-a & 10 \\
+        Hardver & NVIDIA GeForce RTX 3090 \\
+        Broj epoha (dekompozicija / osvjetljenje / refleksija) & 2500 / 2000 / 1000 \\
+        Treniranje & Odvojeno treniranje modula \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.35}
+    \caption{Metrike korištene za evaluaciju}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm}}
+        \toprule
+        \textbf{Metrika} & \textbf{Referenca} & \textbf{Šta mjeri} & \textbf{Interpretacija} \\
+        \midrule
+        PSNR & Da & Vjernost slike; zasniva se na srednjoj kvadratnoj grešci između poboljšane i referentne slike. & Veće je bolje \\
+        SSIM & Da & Sličnost po svjetlini, kontrastu i strukturi u odnosu na referentnu sliku. & Veće je bolje ($0$--$1$) \\
+        LIEQA & Da & Ocjena kvaliteta poboljšanja slike slabog osvjetljenja: svjetlina, reprodukcija boja, šum i očuvanje strukture. & Veće je bolje \\
+        NIQE & Ne & Udaljenost statistike slike od modela prirodnih scena. & Manje je bolje \\
+        NLIEE & Ne & Sveobuhvatna ocjena: poboljšanje svjetla, poređenje boja, šum i struktura. & Veće je bolje \\
+        AG (srednji gradijent) & Ne & Jasnoća i oštrina detalja. & Veće je oštrije (ali i šum povećava AG) \\
+        IE (entropija) & Ne & Bogatstvo informacija u slici. & Veće je bolje \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Dobijeni rezultati}
+Predloženi model je upoređen sa 10 savremenih metoda (BIMEF, Dong, NPE, MF, LIME, Retinex-Net, DLN, Zero-DCE, Kindle, KinD+).
+
+\begin{table}[H]
+    \centering
+    \caption{Kvantitativna analiza na LOL datasetu (referentne i nereferentne metrike)}
+    \includegraphics[width=0.85\textwidth]{./media/image12.png}\vspace{0.9cm}
+\end{table}
+
+Predložena metoda ostvaruje najveći PSNR ($20.93\text{ dB}$), najniži NIQE ($4.25$) i najveći IE ($7.30$). Po LIEQA je izjednačena sa Kindle modelom ($0.37$). Po SSIM je bolji KinD+ ($0.82$ naspram $0.78$), a po PSNR je KinD+ blizu ($20.01\text{ dB}$). Prednost je dakle uglavnom u PSNR i NIQE, ne na svim referentnim metrikama.
+
+\begin{table}[H]
+    \centering
+    \caption{Srednji gradijent (\emph{Average Gradient} -- AG) na nereferentnim skupovima podataka}
+    \includegraphics[width=0.8\textwidth]{./media/image10.png}\vspace{0.9cm}
+\end{table}
+
+Predložena metoda ostvaruje \textbf{najveći PSNR ($20.93\text{ dB}$)}, \textbf{ocjenu kvaliteta LIEQA ($0.37$, izjednačenu s modelom Kindle)} i \textbf{najniži NIQE ($4.25$)} na LOL datasetu. Na svim nereferentnim skupovima (DICM, LIME, MEF, NPE) ostvaruje ubjedljivo najbolji srednji gradijent (AG), što ukazuje na znatno oštrije i čistije detalje.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image36.png}\vspace{1cm}
+    \caption[Vizuelno poređenje na primjeru ``Lamp'']{Vizuelno poređenje na primjeru ``Lamp'' iz MEF dataseta. Predložena metoda (l) efikasnije osvjetljava najtamnije dijelove bez gubitka tekstura u odnosu na ostale: (a) input, (b) BIMEF, (c) Dong, (d) NPE, (e) MF, (f) LIME, (g) SRIE, (h) MBLLEN, (i) Zero-DCE, (j) Kindle, (k) KinD+, (l) Predložena metoda.}
+\end{figure}
+
+\subsection{Prednosti i nedostaci}
+Prednosti predložene metode ogledaju se u efikasnom posvjetljivanju izrazito tamnih regija slike, pri čemu se uspješno rekonstruiraju detalji koji su ranije bili gotovo potpuno nevidljivi. Uvođenjem parametra $r$ omogućeno je fleksibilno prilagođavanje nivoa osvijetljenosti prema potrebama korisnika tokom faze inferencije. Također, primjena MSIA mehanizma pažnje doprinosi potiskivanju šuma i očuvanju prirodnih boja slike. Modularni pristup treniranju olakšava optimizaciju mreže, skraćuje vrijeme treniranja i pojednostavljuje otkrivanje grešaka. Metoda ostvaruje dobre rezultate kako na referentnom LOL skupu podataka, tako i na nereferentnim skupovima DICM, LIME, MEF i NPE. Dodatna prednost je manji broj parametara u odnosu na jednako duboku mrežu s običnim konvolucijama ($280.2\text{K}$ naspram $472.5\text{K}$), što doprinosi efikasnosti modela.
+
+S druge strane, metoda ima i određene nedostatke. Njena uspješnost u velikoj mjeri zavisi od kvaliteta dekompozicije slike, jer pogrešno razdvajanje refleksije i osvijetljenosti može uzrokovati greške koje se prenose na naredne module. Također, priprema sintetičkih podataka za treniranje može biti zahtjevna, budući da se mreža oslanja na uparene slike slabog i normalnog osvjetljenja iz LOL skupa podataka. Ograničenje predstavlja i parametar $r$, koji se mora ručno podešavati, što nije najpogodnije za potpuno automatizovane sisteme. Pored toga, model šuma zasniva se na pretpostavci aditivnog Gaussovog šuma, iako je šum prisutan u stvarnim slikama snimljenim pri slabom osvjetljenju znatno složeniji.
+
+% -------------------------------------------------------------------------
+% NR 4
+% -------------------------------------------------------------------------
+\section{NR 4: Beyond Brightening Low-light Images (KinD++)}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & Y. Zhang, X. Guo, J. Ma, W. Liu, J. Zhang (Henan Polytechnic University, China) \\
+\textbf{Objavljeno u:} & \emph{International Journal of Computer Vision}, vol. 129, str. 1013--1037 \\
+\textbf{Godina objavljivanja:} & 2021. \\
+\textbf{Izvorni kod:} & \url{https://github.com/zhangyhuaee/KinD_plus} \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Rad se bavi poboljšanjem fotografija snimljenih pri slabom osvjetljenju, gdje autori polaze od zapažanja da takve slike nemaju samo problem nedovoljne svjetlosti, nego i šuma i izobličenja boja koji su, zbog ograničenog kvaliteta kamera, skriveni u tami. Zbog toga jednostavno pojačavanje svjetlosti tamnih područja neizbježno pojačava i te degradacije. Dobar algoritam stoga mora istovremeno posvijetliti sliku i ukloniti neželjene efekte koji se tada pojave.
+
+Klasične metode, poput gama korekcije, ne uzimaju u obzir stvarno osvjetljenje scene, pa često daju prekomjerno ili nedovoljno pojačane i neprirodne slike. Metode zasnovane na dubokom učenju, među kojima je Retinex-Net, pretpostavljaju da za svaku sliku postoji jedno ``najbolje'' svjetlo, a šum uklanjaju jednako na cijeloj slici, iako je on u tamnim regijama znatno jači nego u svijetlim. Retinex-Net za to koristi gotov BM3D, koji zamućuje detalje.
+
+U tu svrhu autori predlažu mrežu \textbf{KinD++}, nastavak ranije mreže KinD, zasnovanu na Retinex teoriji i principu ``podijeli i vladaj''. Slika se razlaže na dvije komponente: osvjetljenje, koje služi za prilagođavanje svjetline, i refleksiju, na kojoj se uklanjaju šum i izobličenje boja. Mreža se trenira na parovima slika snimljenih pri različitim ekspozicijama, bez ikakvih referentnih mapa refleksije i osvjetljenja. Pošto ne postoji jedinstveno najbolje osvjetljenje, autori korisniku omogućavaju da sam podesi nivo svjetline.
+
+\subsection{Korištene metode}
+Osnova metode je Retinex model, prema kojem se slika $I$ može zapisati kao element-po-element proizvod refleksije $R$ i osvjetljenja $L$. Degradacija je kod tamne slike znatno veća nego kod svijetle i prelazi u komponentu refleksije. Zato se slika slabog osvjetljenja modelira kao zbir idealnog sadržaja i zagađenja (\emph{pollution component}), a kada se osvjetljenje izdvoji, zagađenje u refleksiji postaje neravnomjerno i zavisi od lokalnog osvjetljenja:
+\begin{equation}
+I = R \otimes L + E = (R + \tilde{E}) \otimes L
+\end{equation}
+
+Iz toga slijedi ključna ideja rada: refleksiju svijetle slike moguće je koristiti kao pseudo-referencu za refleksiju tamne slike, a mapa osvjetljenja pokazuje gdje je šum jači, pa vodi proces čišćenja. Mreža se sastoji od tri modula koji se treniraju odvojeno.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image28.png}\vspace{1cm}
+    \caption[Arhitektura KinD++ mreže]{Arhitektura KinD++ mreže: dekompozicija slike, restauracija refleksije i podešavanje osvjetljenja}
+\end{figure}
+
+\textbf{1. Mreža za dekompoziciju slike:} Refleksiju računa klasični petoslojni U-Net praćen konvolucijskim slojem i sigmoidom, dok osvjetljenje daje grana od nekoliko konvolucijskih slojeva koja koristi i značajke iz refleksijske grane. Gubitak je ponderisani zbir četiri člana: greške rekonstrukcije, sličnosti refleksija obje slike (težina $0.009$), glatkoće osvjetljenja uz očuvanje ivica ($0.15$) i međusobne konzistentnosti dvaju osvjetljenja ($0.2$).
+
+\textbf{2. Mreža za restauraciju refleksije:} Sastoji se od deset konvolucijskih slojeva i četiri MSIA modula, a ulaz su degradirana refleksija i mapa osvjetljenja. MSIA modul koristi osvjetljenje kao mapu pažnje, pa mreža više pažnje posvećuje tamnijim i zagađenijim regijama, te izdvaja kontekstualne značajke na više skala. Mreža se trenira pomoću srednje kvadratne greške i člana $(1 - \text{SSIM})$ u odnosu na refleksiju svijetle slike, uz poravnanje refleksije svijetle slike stepenovanjem (po uzoru na Stevensov zakon iz psihofizike) kako bi se izbjeglo prekomjerno pojačanje na izvorno crnim područjima.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image29.png}\vspace{1cm}
+    \caption[Struktura MSIA modula]{Struktura MSIA modula koji se sastoji od dijela za pažnju vođenu osvjetljenjem i multi-scale modula}
+\end{figure}
+
+\textbf{3. Mreža za podešavanje osvjetljenja:} Omogućava korisniku da proizvoljno promijeni nivo svjetline pomoću omjera $\alpha$ (prosjek odnosa ciljnog i izvornog osvjetljenja). Vrijednost $\alpha > 1$ posvjetljuje sliku, a $\alpha < 1$ je zatamnjuje. Lagana mreža od četiri konvolucijska sloja i sigmoida daje prilagođeno osvjetljenje koje se prilagođava lokalno, za razliku od globalne gama korekcije.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image19.png}\vspace{0.9cm}
+    \caption[Dva primjera s različitim nivoima osvjetljenja]{Dva primjera s različitim nivoima osvjetljenja, kojima se upravlja promjenom vrijednosti $\alpha \in \{0.2, 0.7, 1.0, 2.0, 5.0\}$, odnosno $\alpha \in \{0.5, 1.0, 3.0, 5.0\}$}
+\end{figure}
+
+Mreža je implementirana u TensorFlow-u i trenirana na LOL skupu s 460 stvarnih i 240 sintetičkih parova, uz Adam optimizator, veličinu batch-a 10 i isječke slike veličine $48 \times 48$.
+
+\subsection{Dobijeni rezultati}
+Metoda je poređena s dvanaest postojećih algoritama (BIMEF, CRM, Dong, LIME, MF, RRM, DUPE, SRIE, Retinex-Net, DPE, NPE, GLAD i raniji KinD). Evaluacija je rađena na skupovima LOL, LIME, NPE, MEF, DICM, FiveK i SICE pomoću metrika PSNR, SSIM, $\text{LOE}_{\text{ref}}$, NIQE i $\Delta E$ (CIEDE2000).
+
+Na LOL skupu KinD++ ostvaruje PSNR $21.30\text{ dB}$ i SSIM $0.8226$, što je bolje od ranijeg KinD-a ($20.73\text{ dB}$ i $0.8103$) i od GLAD-a ($19.72\text{ dB}$ i $0.7035$). Najbolje su i vrijednosti NIQE ($3.88$), $\Delta E$ ($8.74$) i $\text{LOE}_{\text{ref}}$ ($776.2$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image32.png}\vspace{1cm}
+    \caption[Vizuelno poređenje KinD++ s drugim metodama na slici iz LOL skupa]{Vizuelno poređenje KinD++ s drugim metodama na slici iz LOL skupa}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption[Kvantitativno poređenje odabranih metoda na LOL skupu]{Kvantitativno poređenje odabranih metoda na LOL skupu (podebljano je najbolji rezultat; $\uparrow$ veće je bolje, $\downarrow$ manje je bolje)}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Metoda} & \textbf{PSNR $\uparrow$} & \textbf{SSIM $\uparrow$} & \textbf{$\text{LOE}_{\text{ref}}$ $\downarrow$} & \textbf{NIQE $\downarrow$} & \textbf{$\Delta E$ $\downarrow$} \\
+        \midrule
+        LIME & 16.76 & 0.5644 & 1342.4 & 9.13 & 14.95 \\
+        CRM & 17.20 & 0.6442 & 926.1 & 8.02 & 15.77 \\
+        Retinex-Net & 16.77 & 0.5594 & 2084.8 & 9.73 & 15.89 \\
+        DPE & 13.17 & 0.4787 & 999.6 & 4.49 & 12.25 \\
+        GLAD & 19.72 & 0.7035 & 1017.1 & 6.80 & 12.28 \\
+        KinD & 20.73 & 0.8103 & 946.3 & 4.14 & 9.86 \\
+        \textbf{KinD++} & \textbf{21.30} & \textbf{0.8226} & \textbf{776.2} & \textbf{3.88} & \textbf{8.74} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Prednosti i nedostaci}
+Glavna prednost metode je to što istovremeno posvjetljuje sliku i uklanja šum i izobličenje boja koji se pojave nakon posvjetljivanja, uz očuvanje detalja i prirodan izgled. Korisnik pomoću faktora $\alpha$ sam bira nivo osvjetljenja, a mreža se trenira bez referentnih mapa refleksije i osvjetljenja, samo na parovima slika. Rezultati su najbolji u većini metrika, a metoda dobro generalizuje i na druge skupove. Podjela na tri jednostavna modula olakšava proces treniranja.
+
+Osnovni nedostatak je slaba sposobnost poboljšanja izrazito tamnih područja, jer je u njima informacija gotovo izgubljena; autori predlažu da bi se problem mogao ublažiti generativnim mrežama koje dopunjavaju detalje. Pored toga, faktor $\alpha$ se mora ručno zadavati, što nije idealno za potpuno automatizirane sisteme, a kvalitet krajnjeg rezultata ovisi o kvaliteti dekompozicije slike.
+
+% -------------------------------------------------------------------------
+% NR 5
+% -------------------------------------------------------------------------
+\section{NR 5: An Experiment-Based Review of Low-Light Image Enhancement Methods}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & Wencheng Wang, Xiaojin Wu, Xiaohui Yuan i Zairui Gao \\
+\textbf{Objavljeno u:} & \emph{IEEE Access} \\
+\textbf{Godina objavljivanja:} & 2020. \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Slike snimljene pri slabom osvjetljenju (u zatvorenom, noću, po oblačnom vremenu) imaju nisku svjetlinu i nizak kontrast, uzak raspon sivih tonova, izobličenje boja i puno šuma. Zbog toga one slabije izgledaju ljudskom oku i smanjuju pouzdanost sistema mašinskog vida. Autori navode da se problem može rješavati hardverski, specijalnim kamerama s CCD/CMOS senzorima, ali su takve kamere skupe, pa je softversko poboljšanje slike fleksibilnija i praktičnija alternativa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image14.png}\vspace{1cm}
+    \caption{Primjeri slika slabog osvjetljenja}
+\end{figure}
+
+Rad je pregledni (\emph{review}) i ima tri doprinosa:
+\begin{enumerate}
+    \item \textbf{Nova klasifikacija} metoda za poboljšanje slika slabog osvjetljenja u sedam kategorija: transformacije sivih tonova, izjednačavanje histograma, Retinex metode, metode u frekvencijskom domenu, fuzija slika, metode zasnovane na modelu uklanjanja magle (\emph{defogging}) i metode mašinskog učenja.
+    \item \textbf{Pregled mjera kvaliteta slike} (subjektivnih i objektivnih), uz kritiku njihovih ograničenja.
+    \item \textbf{Eksperimentalno poređenje} 17 reprezentativnih algoritama na pet testnih slika, i to subjektivno, objektivno i po vremenskoj složenosti.
+\end{enumerate}
+
+Rad se završava zaključkom da ne postoji algoritam koji je najbolji po svim kriterijumima istovremeno, te izbor metode mora zavisiti od zahtjeva konkretne primjene.
+
+\subsection{Korištene metode}
+\textbf{Pregledane kategorije:}
+\begin{itemize}
+    \item \textbf{Transformacije sivih tonova} (linearne, gama, logaritamske): svaki piksel se preslikava matematičkom funkcijom.
+    \item \textbf{Izjednačavanje histograma (HE):} raspodjela sivih tonova se ravnomjerno raširi (globalne i lokalne varijante: AHE, CLAHE, BBHE i druge).
+    \item \textbf{Retinex} (SSR, MSR, MSRCR, MSRCP): slika se modeluje kao proizvod refleksije i osvjetljenja, a osvjetljenje se procjenjuje i uklanja.
+    \item \textbf{Frekvencijski domen:} homomorfno filtriranje i wavelet transformacija.
+    \item \textbf{Fuzija slika:} kombinuje se više snimaka (infracrveni i vidljivi, različite ekspozicije) ili više verzija iste slike.
+    \item \textbf{Uklanjanje magle:} invertovana slika slabog osvjetljenja liči na zamagljenu, pa se primjenjuje \emph{dark channel prior}.
+    \item \textbf{Mašinsko učenje:} autoenkoderi, CNN mreže (LLNet, MBLLEN, RetinexNet, KinD) i GAN modeli.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image35.png}\vspace{0.9cm}
+    \caption{Generalni proces Retinex algoritma}
+\end{figure}
+
+\textbf{Mjere kvaliteta i eksperiment:} Korištene su subjektivna ocjena (skala 1--5) i objektivne mjere bez reference (STD, IE, AG, NIQE, BRISQUE) i s referencom (PSNR, SSIM, LOE, FSIM, VIF). Poređeno je 17 metoda (Gamma, HE, AHE, CegaHE, CVC, HMF, WT, MSRCR, MSRCP, SRIE, NPE, LIME, MF, CRM, BIMEF, Dong et al., MBLLEN) na tri slike različitog osvjetljenja (Flowers, Building, Lawn) i dva para slika s referencom (Desk, Road) u MATLAB okruženju (Intel i7-6700, 16 GB RAM).
+
+\subsection{Dobijeni rezultati}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image26.png}\vspace{1cm}
+    \caption{Eksperimentalni rezultati poređenja 17 algoritama}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Subjektivna evaluacija:} Gamma, CVC i WT ostavljaju sliku tamnom (WT je i zamućuje). HE, CegaHE i MSRCR jako posvjetljuju sliku, ali mijenjaju boje, dok AHE stvara efekat oreola. SRIE dobro vraća ton, ali slabo posvjetljuje. Dong, NPE, MBLLEN, MF i CRM daju dobre rezultate (Dong i NPE prepojačavaju rubove), dok LIME daje najprirodniji prikaz.
+    \item \textbf{Objektivna evaluacija:} Mjere bez reference su nedosljedne (HE i CVC dobijaju najbolje ocjene uprkos izobličenim bojama). Mjere s referencom bolje se slažu s ljudskom percepcijom (CegaHE je najbolji na slici Desk, a BIMEF, CRM i MF na slici Road).
+    \item \textbf{Brzina izvršavanja:} Za sliku rezolucije $3200 \times 2400$ gama korekcija traje oko $70\text{ ms}$, dok su NPE, SRIE i MBLLEN najsporiji ($206\text{ s}$, $649\text{ s}$ i $890\text{ s}$). Gamma i HE metode mogu raditi u realnom vremenu.
+\end{itemize}
+
+\subsection{Prednosti i nedostaci}
+\textbf{Nedostaci preglednog rada:} Korišteno je samo pet testnih slika bez standardnog benchmark skupa podataka; od 17 testiranih metoda samo je jedna zasnovana na dubokom učenju; nije opisana formalna studija sa ljudskim ocjenjivačima; nema provjere uticaja poboljšanja na zadatke visokog nivoa (npr. detekciju objekata), a rad je iz 2020. godine te ne obuhvata noviji razvoj dubokog učenja.
+
+\textbf{Pregled osobina kategorija metoda:}
+\begin{itemize}
+    \item \textbf{Gama i HE:} brze i jednostavne, ali daju izobličene boje i pojačavaju šum.
+    \item \textbf{Retinex:} dobra konstantnost boja, ali halo efekat i veća složenost.
+    \item \textbf{Frekvencijski domen:} čuva detalje, ali pojačava šum i zahtijeva ručno biranje parametara.
+    \item \textbf{Fuzija:} daje dobre rezultate, ali traži više snimaka iste scene, pa nije za realno vrijeme.
+    \item \textbf{Uklanjanje magle:} brza, ali pojačava šum.
+    \item \textbf{Mašinsko učenje:} najbolje performanse, ali traži velike skupove podataka i značajne računarske resurse.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image34.png}\vspace{0.9cm}
+    \caption{Prednosti i nedostaci korištenih metoda}
+\end{figure}
+
+% -------------------------------------------------------------------------
+% NR 6
+% -------------------------------------------------------------------------
+\section{NR 6: Deep Retinex Decomposition for Low-Light Enhancement (Retinex-Net)}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Autori:} & C. Wei, W. Wang, W. Yang, J. Liu \\
+\textbf{Objavljeno u:} & \emph{Proceedings of the British Machine Vision Conference (BMVC)} \\
+\textbf{Godina objavljivanja:} & 2018. \\
+\textbf{Izvorni kod:} & \url{https://github.com/weichen582/RetinexNet} \\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\subsection{Opšti pregled rada}
+Rad se bavi poboljšanjem slika snimljenih pri slabom osvjetljenju, a za naš projekat je posebno značajan jer su upravo njegovi autori kreirali i objavili \textbf{LOL} (\emph{LOw-Light}) skup podataka koji smo odabrali. Pored skupa podataka, autori predlažu mrežu \textbf{Retinex-Net}, koja je postala osnova za veliki broj kasnijih metoda (na njoj direktno grade KinD i KinD++ iz NR 4, sličnu trodijelnu arhitekturu koristi i metoda iz NR 3, dok se radovi NR 2, NR 3 i NR 4 s njom porede).
+
+Pošto je razlaganje jedne slike na refleksiju i osvjetljenje loše postavljen (\emph{ill-posed}) problem, autori predlažu da se Retinex dekompozicija nauči iz podataka pomoću parova slika iste scene snimljenih pri slabom i normalnom svjetlu. Glavni doprinosi rada su:
+\begin{enumerate}
+    \item Skup podataka LOL sa parovima slika slabog i normalnog osvjetljenja snimljenih u stvarnim scenama.
+    \item Dekompozicija slike na refleksiju i osvjetljenje zasnovana na dubokom učenju, koja se trenira zajedno s mrežom za pojačanje osvjetljenja.
+    \item Novo ograničenje glatkoće osvjetljenja koje uzima u obzir strukturu slike (\emph{structure-aware total variation}).
+\end{enumerate}
+
+\subsection{Korištene metode}
+Prema Retinex modelu, slika $S$ se zapisuje kao element-po-element proizvod refleksije $R$ i osvjetljenja $I$:
+\begin{equation}
+S = R \circ I
+\end{equation}
+Refleksija opisuje samu scenu (boje i teksturu objekata) i trebala bi biti ista bez obzira na svjetlo, dok osvjetljenje nosi informaciju o jačini svjetla i treba biti glatko. Poboljšanje slike u Retinex-Net-u odvija se u tri koraka (Slika~\ref{fig:retinexnet-struktura}): podmreža za dekompoziciju (\textbf{Decom-Net}), podmreža za podešavanje osvjetljenja (\textbf{Enhance-Net}), te odšumljavanje refleksije i rekonstrukcija slike.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{./media/image31.png}\vspace{1cm}
+    \caption{Struktura Retinex-Net-a}
+    \label{fig:retinexnet-struktura}
+\end{figure}
+
+\textbf{Decom-Net:} Tokom treniranja prima obje slike iz para ($S_{\text{low}}$ i $S_{\text{normal}}$) sa dijeljenim težinama, a pri testiranju prima samo tamnu sliku. U zvaničnoj implementaciji ulaz ima 4 kanala (RGB i maksimum po kanalima), prvi sloj je $9 \times 9$ sa 64 filtera, nakon čega slijedi pet slojeva $3 \times 3$ sa 64 filtera i ReLU aktivacijom, te završni sloj sa sigmoid aktivacijom koji daje $R$ (3 kanala) i $I$ (1 kanal). Funkcija gubitka za Decom-Net sastoji se od tri člana:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{recon}} + \lambda_{ir}\mathcal{L}_{ir} + \lambda_{is}\mathcal{L}_{is}
+\end{equation}
+Gubitak rekonstrukcije $\mathcal{L}_{\text{recon}}$ zahtijeva da proizvod refleksije i osvjetljenja vrati ulaznu sliku za sve kombinacije parova:
+\begin{equation}
+\mathcal{L}_{\text{recon}} = \sum_{i \in \{\text{low}, \text{normal}\}} \sum_{j \in \{\text{low}, \text{normal}\}} \lambda_{ij} \| R_i \circ I_j - S_j \|_1
+\end{equation}
+Gubitak nepromjenjive refleksije $\mathcal{L}_{ir}$ osigurava da refleksija iste scene bude identična pri slabom i normalnom osvjetljenju:
+\begin{equation}
+\mathcal{L}_{ir} = \| R_{\text{low}} - R_{\text{normal}} \|_1
+\end{equation}
+Gubitak glatkoće osvjetljenja $\mathcal{L}_{is}$ kažnjava gradijente osvjetljenja, ali smanjuje kaznu na mjestima gdje refleksija ima izražene ivice (\emph{structure-aware total variation}):
+\begin{equation}
+\mathcal{L}_{is} = \sum_{i \in \{\text{low}, \text{normal}\}} \| \nabla I_i \circ \exp(-\lambda_g \nabla R_i) \|_1
+\end{equation}
+
+\begin{table}[H]
+    \centering
+    \caption{Težine članova funkcije gubitka za Decom-Net}
+    \begin{tabular}{ccl}
+        \toprule
+        \textbf{Težina} & \textbf{Vrijednost} & \textbf{Uloga} \\
+        \midrule
+        $\lambda_{ij}$ ($i = j$) & $1$ & Rekonstrukcija iste slike \\
+        $\lambda_{ij}$ ($i \neq j$) & $0.001$ & Unakrsna rekonstrukcija slike \\
+        $\lambda_{ir}$ & $0.001$ & Nepromjenjiva refleksija \\
+        $\lambda_{is}$ & $0.1$ & Glatkoća osvjetljenja \\
+        $\lambda_{g}$ & $10$ & Osjetljivost na ivice refleksije \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Enhance-Net:} Osvjetljenje dobijeno dekompozicijom pojačava se mrežom tipa enkoder--dekoder sa tri bloka za smanjenje i tri bloka za povećanje rezolucije (\emph{resize-convolution} radi izbjegavanja artefakata šahovske table), uz preskočne veze i višeskalno spajanje (\emph{multi-scale concatenation}). Funkcija gubitka kombinuje grešku rekonstrukcije i glatkoću osvjetljenja ponderisanu gradijentima $R_{\text{low}}$:
+\begin{equation}
+\mathcal{L}_{\text{enhance}} = \| R_{\text{low}} \circ \hat{I} - S_{\text{normal}} \|_1 + \lambda_{is} \| \nabla \hat{I} \circ \exp(-\lambda_g \nabla R_{\text{low}}) \|_1
+\end{equation}
+
+\textbf{Odšumljavanje i rekonstrukcija:} U tamnim područjima šum je jači i prelazi u refleksiju, pa se prije množenja sa pojačanim osvjetljenjem na refleksiju primjenjuje algoritam BM3D uz strategiju vođenu mapom osvjetljenja.
+
+\textbf{LOL skup podataka i postavke treniranja:} LOL sadrži 500 stvarnih parova slika rezolucije $400 \times 600$ (485 za trening, 15 za evaluaciju), uz 1000 sintetičkih parova generisanih iz skupa RAISE. Razlike između opisa u radu i zvaničnog repozitorija prikazane su u Tabeli~\ref{tab:retinexnet-postavke}.
+
+\begin{table}[H]
+    \centering
+    \caption{Postavke treniranja prema radu i prema zvaničnoj implementaciji}
+    \label{tab:retinexnet-postavke}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Parametar} & \textbf{U radu} & \textbf{U zvaničnom kodu} \\
+        \midrule
+        Optimizator & SGD & Adam (\emph{learning rate} $0.001$) \\
+        Veličina batch-a & $16$ & $16$ \\
+        Veličina isječka & $96 \times 96$ & $48 \times 48$ \\
+        Broj epoha & nije naveden & $100$ \\
+        Težina $\lambda_{ir}$ & $0.001$ & $0.01$ \\
+        Podaci za treniranje & LOL + sintetički parovi & LOL + sintetički parovi \\
+        Odšumljavanje (BM3D) & da & nije uključeno \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Dobijeni rezultati}
+Metoda je testirana na javnim skupovima LIME (10 slika), MEF (17 nizova slika) i DICM (69 slika) u poređenju s metodama DeHz, NPE, SRIE i LIME. Prema autorima, Retinex-Net dovoljno posvjetljuje sliku i ističe detalje u tamnim regijama bez prekomjernog izlaganja svjetlu (kao kod LIME-a) i tamnih ivica (kao kod DeHz).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{./media/image33.jpg}\vspace{1.1cm}
+    \caption{Vizuelno poređenje metoda na slikama Street, Still lives i Room}
+\end{figure}
+
+Sam izvorni rad ne sadrži tabelu s objektivnim metrikama, pa su u Tabeli~\ref{tab:retinexnet-rezultati} prikazani naknadno izmjereni rezultati iz rada KinD++ (NR 4).
+
+\begin{table}[H]
+    \centering
+    \caption[Rezultati Retinex-Net-a na LOL skupu]{Rezultati Retinex-Net-a na LOL skupu prema mjerenjima iz rada KinD++ ($\uparrow$ veće je bolje, $\downarrow$ manje je bolje)}
+    \label{tab:retinexnet-rezultati}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Metoda} & \textbf{PSNR $\uparrow$} & \textbf{SSIM $\uparrow$} & \textbf{$\text{LOE}_{\text{ref}}$ $\downarrow$} & \textbf{NIQE $\downarrow$} & \textbf{$\Delta E$ $\downarrow$} \\
+        \midrule
+        LIME & 16.76 & 0.5644 & 1342.4 & 9.13 & 14.95 \\
+        NPE & 16.97 & 0.5894 & 1643.1 & 9.14 & 15.33 \\
+        \textbf{Retinex-Net} & \textbf{16.77} & \textbf{0.5594} & \textbf{2084.8} & \textbf{9.73} & \textbf{15.89} \\
+        GLAD & 19.72 & 0.7035 & 1017.1 & 6.80 & 12.28 \\
+        KinD & 20.73 & 0.8103 & 946.3 & 4.14 & 9.86 \\
+        KinD++ & 21.30 & 0.8226 & 776.2 & 3.88 & 8.74 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Kako bismo vidjeli kako dekompozicija izgleda u praksi, pokrenuli smo istrenirani model iz repozitorija autora na slici \texttt{780} iz LOL evaluacijskog skupa (bez BM3D odšumljavanja, Slika~\ref{fig:retinexnet-dekompozicija}). Srednja svjetlina slike (na skali $[0, 1]$) porasla je sa $0.043$ na $0.367$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{./media/image22.png}
+    \caption[Dekompozicija i rezultat Retinex-Net-a]{Dekompozicija i rezultat Retinex-Net-a na slici iz LOL skupa: (a) ulaz, (b) refleksija, (c) osvjetljenje, (d) pojačano osvjetljenje, (e) rezultat}
+    \label{fig:retinexnet-dekompozicija}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{./media/image17.png}
+    \caption[Poređenje Retinex-Net-a s klasičnim metodama]{Poređenje Retinex-Net-a s klasičnim metodama: (a) ulaz, (b) gama korekcija, (c) izjednačavanje histograma, (d) CLAHE, (e) Retinex-Net}
+\end{figure}
+
+Procjena šuma na homogenom dijelu poda (standardna devijacija visokofrekventne komponente) iznosi $0.003$ za ulaz, $0.025$ za gama korekciju, $0.016$ za CLAHE, $0.039$ za izjednačavanje histograma i $0.041$ za Retinex-Net bez odšumljavanja.
+
+\subsection{Prednosti i nedostaci}
+Najveća prednost rada je skup podataka LOL, prvi skup stvarnih parova slika slabog i normalnog osvjetljenja, koji je omogućio nadzirano učenje i postao standardni benchmark za poređenje metoda. Dekompozicija na refleksiju i osvjetljenje uči se bez referentnih mapa, gubitak glatkoće čuva ivice objekata, međurezultati su interpretabilni, a kod je javno dostupan.
+
+S druge strane, izvorni rad nema kvantitativnu evaluaciju, a kasnija mjerenja pokazuju skromne rezultate na LOL skupu (PSNR $16.77\text{ dB}$, SSIM $0.56$). Zasebno odšumljavanje pomoću BM3D usporava rad i zamućuje fine detalje, u refleksiji bez odšumljavanja ostaju šum i prezasićene boje, korisnik ne može podešavati nivo svjetline, a razlike između rada i javnog koda otežavaju tačnu reprodukciju rezultata.
+

@@ -51,7 +51,7 @@ for split, folder in SPLITS.items():
             })
 
 df = pd.DataFrame(rows)
-df.to_csv("lol_statistika.csv", index=False)
+df.to_csv("output-Zadatak3/lol_statistika.csv", index=False)
 
 # ---------- 3. Dimenzije i format ----------
 print("\nDimenzije (h, w) i modovi:")
@@ -62,7 +62,7 @@ cols = ["mean_gray", "std_gray", "mean_R", "mean_G", "mean_B", "dark_frac", "noi
 summary = df.groupby("kind")[cols].agg(["mean", "median", "min", "max"]).T
 print("\nStatistika po vrsti slike (low vs high):")
 print(summary.round(4))
-summary.round(4).to_csv("lol_sazetak.csv")
+summary.round(4).to_csv("output-Zadatak3/lol_sazetak.csv")
 
 # Test vs trening posebno
 print("\nSrednja svjetlina po splitu i vrsti:")
@@ -94,13 +94,13 @@ ax[1].hist(df[df.kind == "low"].mean_gray, bins=30, alpha=0.7, label="low")
 ax[1].hist(df[df.kind == "high"].mean_gray, bins=30, alpha=0.7, label="high")
 ax[1].set_title("Raspodjela srednje svjetline po slici")
 ax[1].set_xlabel("Srednja svjetlina"); ax[1].set_ylabel("Broj slika"); ax[1].legend()
-plt.tight_layout(); plt.savefig("lol_histogrami.png", dpi=150); plt.show()
+plt.tight_layout(); plt.savefig("output-Zadatak3/lol_histogrami.png", dpi=150); plt.show()
 
 # ---------- 6. Srednje vrijednosti po RGB kanalima ----------
 ch = df.groupby("kind")[["mean_R", "mean_G", "mean_B"]].mean()
 ch.T.plot(kind="bar", figsize=(5, 4), title="Srednja vrijednost po kanalu")
 plt.ylabel("Srednja vrijednost (0-1)"); plt.tight_layout()
-plt.savefig("lol_kanali.png", dpi=150); plt.show()
+plt.savefig("output-Zadatak3/lol_kanali.png", dpi=150); plt.show()
 
 # ---------- 7. Primjeri parova (low | high) ----------
 rng = np.random.default_rng(42)
@@ -112,7 +112,7 @@ for i, (_, r) in enumerate(sample.iterrows()):
     axes[i, 0].imshow(low); axes[i, 0].set_title(f"low ({r.file})", fontsize=9)
     axes[i, 1].imshow(high); axes[i, 1].set_title("high", fontsize=9)
     for a in axes[i]: a.axis("off")
-plt.tight_layout(); plt.savefig("lol_primjeri.png", dpi=150); plt.show()
+plt.tight_layout(); plt.savefig("output-Zadatak3/lol_primjeri.png", dpi=150); plt.show()
 
 # ---------- 8. Vizuelni prikaz šuma (crop tamnog dijela, pojačan) ----------
 r = sample.iloc[0]
@@ -122,4 +122,4 @@ fig, ax = plt.subplots(1, 2, figsize=(9, 4))
 ax[0].imshow(crop); ax[0].set_title("Crop (original)")
 ax[1].imshow(np.clip(crop * (0.6 / max(crop.mean(), 1e-3)), 0, 1)); ax[1].set_title("Crop (pojačana svjetlina)")
 for a in ax: a.axis("off")
-plt.tight_layout(); plt.savefig("lol_sum.png", dpi=150); plt.show()
+plt.tight_layout(); plt.savefig("output-Zadatak3/lol_sum.png", dpi=150); plt.show()

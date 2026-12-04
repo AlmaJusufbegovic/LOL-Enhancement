@@ -1,0 +1,16 @@
+split,folder,file,low_path,high_path,h,w,c
+test,eval15,1.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\1.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\1.png,400,600,3
+test,eval15,111.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\111.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\111.png,400,600,3
+test,eval15,146.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\146.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\146.png,400,600,3
+test,eval15,179.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\179.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\179.png,400,600,3
+test,eval15,22.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\22.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\22.png,400,600,3
+test,eval15,23.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\23.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\23.png,400,600,3
+test,eval15,493.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\493.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\493.png,400,600,3
+test,eval15,547.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\547.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\547.png,400,600,3
+test,eval15,55.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\55.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\55.png,400,600,3
+test,eval15,665.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\665.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\665.png,400,600,3
+test,eval15,669.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\669.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\669.png,400,600,3
+test,eval15,748.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\748.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\748.png,400,600,3
+test,eval15,778.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\778.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\778.png,400,600,3
+test,eval15,780.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\780.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\780.png,400,600,3
+test,eval15,79.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\low\79.png,C:\Radna površina\projects\LOL Enhancement\lol_dataset\eval15\high\79.png,400,600,3
