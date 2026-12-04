@@ -119,46 +119,9 @@ U VS Code-u se može koristiti ekstenzija *LaTeX Workshop* (alat `xelatex`).
 
 ### Dodavanje novog poglavlja
 
-1. Napravite `POOS-dokumentacija/poglavlja/05_naziv.tex` (počinje sa `\chapter{...}\label{ch:...}`).
-2. Dodajte `\input{poglavlja/05_naziv}` u `POOS-dokumentacija.tex`, prije `\end{document}`.
+1. Napravite `POOS-dokumentacija/poglavlja/naziv.tex` (počinje sa `\chapter{...}\label{ch:...}`).
+2. Dodajte `\input{poglavlja/naziv}` u `POOS-dokumentacija.tex`, prije `\end{document}`.
 3. Za slike i tabele koristite `\label{...}` i `\ref{...}` umjesto ručno upisanih brojeva.
-
-## 5. Šta ide na Git
-
-Preporučeni sadržaj `.gitignore`:
-
-```gitignore
-# Python
-.venv/
-__pycache__/
-.ipynb_checkpoints/
-
-# Skup podataka (preuzima se sa Kaggle-a)
-lol_dataset/
-
-# LaTeX pomoćni fajlovi
-*.aux
-*.lof
-*.lot
-*.log
-*.out
-*.toc
-*.synctex.gz
-*.fls
-*.fdb_latexmk
-```
-
-Slike u `POOS-dokumentacija/media/` **moraju** biti na gitu, jer ih dokumentacija uključuje. Generisani `POOS-dokumentacija.pdf` možete ostaviti u repozitoriju radi pregleda ili ga dodati u `.gitignore`.
-
-Prvi *commit*:
-
-```bash
-git add .
-git status        # provjerite da lol_dataset/ i .venv/ NISU na listi
-git commit -m "Dodani zadaci 3 i 5 i LaTeX dokumentacija"
-git remote add origin <URL repozitorija>
-git push -u origin main
-```
 
 ## Napomene
 
